@@ -1,72 +1,89 @@
 # Web of Wonders
 
-A fantasy-horror game that teaches HTML, CSS and JavaScript/jQuery by building an old-fashioned
-hand-made homepage, the Neocities kind.
+**A haunted little school for hand-made homepages.** Learn HTML, CSS and JavaScript/jQuery by
+building an old-fashioned personal website, the kind people still make on Neocities.
+
+### ☽ [Play it in your browser](https://magdapoppins.github.io/web-of-wonders/)
+
+No sign-up and no install. Your progress is saved in your browser.
+
+![The graveyard: chambers you've restored, the relic buttons you've earned, and the next chamber waiting](screenshots/graveyard.png)
 
 You wake in a graveyard of forgotten websites. Wisp, a will-o'-the-wisp who kept a homepage back in
-2004, teaches you to raise your own. Each **chamber** is one lesson: read the scroll, write code in
-the **grimoire**, watch it in the **scrying mirror**, and **cast the spell** to check your objectives.
-Every chamber you finish leaves an 88×31 relic button in your reliquary. By the end, you've built a
-whole homepage you can download and upload to Neocities.
+2004, offers to teach you to raise your own. Chamber by chamber you build a whole site, then download
+it and put it online.
 
-## The chambers
+## How to play
 
-| Act | Chambers |
+1. **Open a chamber** from the graveyard. Start at the first gravestone; each one you finish opens the
+   next.
+2. **Read the scroll** on the left. Wisp explains one idea and shows an example.
+3. **Write in the Grimoire**, the editor in the middle. It already holds a real HTML page with a
+   `<!-- Your code here -->` comment showing where to start.
+4. **Watch the Scrying Mirror** on the right. It shows your page as you type. Anything you
+   `console.log`, and any errors, show up in the ghost console underneath.
+5. **Cast the spell** (or press Ctrl/⌘ + Enter) to check your work. Each objective lights up when you've
+   met it. If one doesn't, it tells you what's missing.
+6. **Stuck?** Ask for a hint. Hints get more specific each time, and after the last one you can peek at
+   a solution.
+
+Finish a chamber and you earn an 88×31 relic button for your reliquary.
+
+![A chamber in progress: the lesson, the Grimoire editor, and the live Scrying Mirror](screenshots/chamber.png)
+
+## What you'll learn
+
+| Act | You'll learn |
 | --- | --- |
-| **I · The Bones** (HTML) | headings & paragraphs · links · images & alt text · lists · page skeleton & semantic layout |
-| **II · The Skin** (CSS) | colours · fonts & glows · the box model · classes & ids · flexbox sidebar · `:hover`, cursors & `@keyframes` |
-| **III · The Spirit** (JS & jQuery) | variables & `console.log` · summoning jQuery · click events & `if` · arrays & `Math.random` · `localStorage` light mode · make it your own |
-| **IV · The Forbidden Arts** (advanced) | CSS filters, hover transitions & grid galleries · tiled backgrounds, gradients & layered backgrounds · custom cursors, hotspots & favicons · sound: `<audio>`, `new Audio()`, volume, rewinding & mute · the Witching Hour: all of it at once |
+| **I · The Bones** (HTML) | headings and paragraphs · links · images and alt text · lists · page skeleton and semantic layout |
+| **II · The Skin** (CSS) | colours · fonts and glows · the box model · classes and ids · a flexbox sidebar · `:hover`, cursors and `@keyframes` |
+| **III · The Spirit** (JavaScript & jQuery) | variables and `console.log` · loading jQuery · click events and `if` · arrays and `Math.random` · a light mode saved in `localStorage` · making it your own |
+| **IV · The Forbidden Arts** (advanced) | CSS filters and grid galleries · tiled backgrounds and gradients · custom cursors and favicons · sound with `<audio>` and `new Audio()` · the Witching Hour: everything at once |
 
-Act IV is deliberately harder. Each chamber has five or six objectives, the starters are barely
-scaffolded, there are only two hints, and the last chamber gives you a near-empty page.
+You don't need to know anything before you start. Act IV is meant to be hard: fewer hints, barely
+any starter code, and the last chamber gives you an almost empty page.
 
-## Running it
+![Act IV: a gallery of portraits faded with CSS filters](screenshots/forbidden-arts.png)
 
-It's plain HTML, CSS and jQuery with no build step. Serve the folder with any static server:
+## Putting your homepage online
+
+At any point, **Download .html** saves your page from the Grimoire. To publish it:
+
+1. Make a free account on [Neocities](https://neocities.org).
+2. Upload your `index.html`.
+3. If your page uses pictures, sounds or `style.css` from the game, download those from this repo and
+   upload them too, keeping the same folder names (`img/`, `sounds/`).
+
+The pictures, cursors, favicon and sounds the game made itself are free to reuse. For the animated
+gifs, see [Credits](#credits).
+
+## Settings
+
+- **Calm mode** freezes the animated gifs and turns off flicker and sparkles. It switches on by
+  itself if your computer is set to reduce motion.
+- **Skeleton key** unlocks every chamber, if you'd rather jump around.
+- **Forget me** wipes your progress and starts you over.
+
+## Running it yourself
+
+The whole game is plain HTML, CSS and jQuery with no build step. To run it locally:
 
 ```sh
+git clone https://github.com/magdapoppins/web-of-wonders.git
+cd web-of-wonders
 python3 -m http.server 8765
 # then open http://localhost:8765
 ```
 
-Opening `index.html` straight from disk mostly works too, but a local server is more reliable.
-You need an internet connection, because jQuery and the fonts load from CDNs.
-
-To host the game itself on Neocities, upload the whole folder as it is.
-
-## Files
-
-```
-index.html     the graveyard: map of chambers, reliquary, settings
-play.html      one chamber (play.html?chamber=gravestone)
-test.html      self-test: every solution must pass, every starter must not
-css/style.css  the game's own styling
-style.css      "Wisp's borrowed cloak": the stylesheet learners' pages link to in Act I
-js/levels.js   the chambers (this is where the content lives)
-js/engine.js   renders code into iframes, ghost console, the checking toolkit
-js/play.js     the chamber page
-js/map.js      the graveyard page
-img/           pictures, textures (tile-*.svg, cobweb.svg), pixel cursors (cursor-*.png), favicon
-img/gifs/      animated gifs from The Horror GIF Necronomicon (sources listed in img/gifs/SOURCES.txt)
-sounds/        bell, creak, thunder, chime and a loopable drone (all synthesised, free to reuse)
-js/haunt.js    the sparkle trail behind the cursor
-```
-
-The pixel cursors, favicon, textures and sounds were generated from code, so they're safe to reuse on
-your own site.
-
-## Credits
-
-The animated gifs in `img/gifs/` come from [The Horror GIF Necronomicon](https://horrorgifs.neocities.org),
-which asks people to save its gifs and upload them to their own site rather than hotlink. The game
-credits it, with its link button, in the graveyard's sidebar and footer. Please keep that credit if you
-reuse them.
+Any static web server works. It needs an internet connection, because jQuery and the fonts load from
+CDNs. To host your own copy, upload the folder as it is to Neocities, or fork the repo and turn on
+GitHub Pages (Settings → Pages → deploy from `main`, root folder).
 
 ## Adding a chamber
 
-Copy one of the objects in `js/levels.js` and change it. The comment at the top of the file explains
-each field. Objectives look like this:
+Chambers live in `js/levels.js`. Copy one and change it; the comment at the top of the file explains
+each field. Every objective has a `check` that returns `true` to pass, or a message saying what's
+wrong:
 
 ```js
 {
@@ -77,27 +94,15 @@ each field. Objectives look like this:
 }
 ```
 
-A check returns `true` to pass, or a string telling the player what's wrong. The toolkit `t` is
-documented in `js/engine.js`. It covers the rendered page (`t.q`, `t.qa`, `t.css`, `t.text`), the
-code as written (`t.static`, `t.scripts()`), browser defaults (`t.base`), colour contrast, CSS rules,
-console logs, simulated clicks and reloads.
+The toolkit `t` is documented in `js/engine.js`. Open `test.html` afterwards to make sure every
+solution passes and every starter doesn't. If you change a CSS or JS file, bump the `?v=…` on its link
+in the HTML so browsers don't keep a stale copy.
 
-Then open `test.html` to check that your solution passes and your starter doesn't.
+## Credits
 
-## How it works
+The animated gifs in `img/gifs/` come from [The Horror GIF Necronomicon](https://horrorgifs.neocities.org).
+That site asks people to save its gifs and host them on their own site rather than hotlink, so they're
+kept here with their sources listed in `img/gifs/SOURCES.txt`. If you reuse them, please credit that
+site, not this one.
 
-- Your code renders into an iframe via `srcdoc`. A tiny script injected first forwards
-  `console.log` output and errors (with line numbers) to the ghost console. It also stops links
-  from navigating away, and swaps in a pretend `localStorage`, so a spell can never wipe your
-  progress.
-- Every `play()` and `pause()` is recorded, so checks can tell whether a sound played, at what
-  volume, whether it rewound, and whether a loop was stopped. In the hidden checking frame,
-  playback is only faked, so casting a spell is always silent.
-- After changing the CSS or JS files, bump the `?v=…` on their links in the HTML files, so
-  browsers don't serve stale copies.
-- Checks run in a separate hidden 960×720 iframe, so the results don't depend on the size of your
-  mirror.
-- Progress (finished chambers, your code, hints used) lives in `localStorage` under
-  `web-of-wonders:progress`.
-- **Calm mode** (and the system "reduce motion" setting) switches off all flicker and motion.
-  **Skeleton key** unlocks every chamber.
+Fonts are from Google Fonts: Pirata One, IM Fell English, VT323 and Courier Prime.
