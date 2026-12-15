@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A Chamber · Web of Wonders</title>
+  <link rel="icon" href="img/favicon-skull.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=IM+Fell+English:ital@0;1&family=Pirata+One&family=VT323&display=swap">
+  <link rel="stylesheet" href="css/style.css?v=6">
+</head>
+<body class="play-page">
+
+  <header class="topbar">
+    <a class="topbar-home" href="index.html"><img src="img/gifs/bat-flap.gif" alt="" width="40"> the graveyard</a>
+    <span class="topbar-where pixel" id="where"></span>
+    <span class="topbar-relics pixel"><img src="img/gifs/skull-red.gif" alt="" width="22"> <span id="relic-count"></span></span>
+    <button type="button" class="toggle pixel" id="calm-toggle" aria-pressed="false">calm mode</button>
+  </header>
+
+  <div class="play">
+
+    <section class="pane scroll" aria-labelledby="chamber-title">
+      <p class="act-label pixel" id="act-label"></p>
+      <div class="chamber-heading">
+        <img src="img/gifs/skull-jewelled.gif" alt="" width="36">
+        <h1 id="chamber-title" class="flicker"></h1>
+      </div>
+
+      <div class="wisp">
+        <div class="wisp-orb" aria-hidden="true"></div>
+        <div class="wisp-says" id="story"></div>
+      </div>
+
+      <div class="lesson" id="lesson"></div>
+
+      <img class="divider" src="img/gifs/divider-bones.gif" alt="" width="560">
+
+      <div class="box task">
+        <h2>Your task</h2>
+        <ul class="objectives" id="objectives" aria-live="polite"></ul>
+      </div>
+
+      <div class="hints">
+        <button type="button" class="btn" id="hint-btn">Ask Wisp for a hint</button>
+        <ol class="hint-list" id="hints"></ol>
+        <button type="button" class="btn btn-quiet" id="peek-btn" hidden>Peek at one answer</button>
+        <div id="peek" hidden>
+          <p class="aside-note">Here is one way to do it. Try typing it yourself rather than copying. Your fingers learn too.</p>
+          <pre class="spell"><code id="peek-code"></code></pre>
+        </div>
+      </div>
+
+      <nav class="chamber-nav" aria-label="Chambers">
+        <a id="prev-link" href="#">&larr; previous chamber</a>
+        <a id="next-link" href="#">next chamber &rarr;</a>
+      </nav>
+    </section>
+
+    <section class="pane grimoire" aria-labelledby="grimoire-title">
+      <div class="pane-head">
+        <h2 id="grimoire-title"><img src="img/gifs/grimoire.gif" alt="" width="54"> Grimoire</h2>
+        <div class="pane-tools">
+          <button type="button" class="btn btn-small" id="download-btn">Download .html</button>
+          <button type="button" class="btn btn-small btn-quiet" id="reset-btn">Start over</button>
+        </div>
+      </div>
+      <div class="editor">
+        <pre class="gutter" id="gutter" aria-hidden="true">1</pre>
+        <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off"
+          aria-label="Your code" aria-describedby="editor-help"></textarea>
+      </div>
+      <div class="cast-row">
+        <button type="button" class="cast" id="cast">Cast the spell</button>
+        <p class="pixel cast-help" id="editor-help">ctrl/&#8984; + enter casts &middot; tab indents &middot; esc then tab leaves the editor</p>
+      </div>
+      <p class="cast-result" id="cast-result" aria-live="polite"></p>
+    </section>
+
+    <section class="pane mirror" aria-labelledby="mirror-title">
+      <div class="pane-head">
+        <h2 id="mirror-title"><img src="img/gifs/eyes-glowing.gif" alt="" width="15"> Scrying Mirror</h2>
+      </div>
+      <div class="mirror-frame">
+        <iframe id="preview" title="Preview of your page"></iframe>
+      </div>
+      <div class="ghost-console">
+        <h3 class="pixel"><img src="img/gifs/ghost-small.gif" alt="" width="16"> ghost console</h3>
+        <ol id="console" aria-live="polite"></ol>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal" id="victory" hidden role="dialog" aria-modal="true" aria-labelledby="victory-title">
+    <div class="modal-card">
+      <img class="modal-gif" src="img/gifs/bat-moon.gif" alt="" width="110">
+      <p class="pixel modal-kicker">chamber complete</p>
+      <h2 id="victory-title">The spell holds!</h2>
+      <p id="victory-text"></p>
+      <div class="modal-relic">
+        <span class="pixel">you found a relic:</span>
+        <span id="victory-relic"></span>
+      </div>
+      <div class="modal-actions">
+        <a class="cast" id="victory-next" href="#">Onward &rarr;</a>
+        <button type="button" class="btn" id="victory-stay">Stay and tinker</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="sealed" hidden role="dialog" aria-modal="true" aria-labelledby="sealed-title">
+    <div class="modal-card">
+      <img class="modal-gif" src="img/gifs/coffin-purple.gif" alt="" width="160">
+      <h2 id="sealed-title">This chamber is sealed</h2>
+      <p>A cold draught blows from under the door. Finish <a id="sealed-link" href="#"></a> first, or find the skeleton key in the graveyard.</p>
+      <div class="modal-actions">
+        <a class="cast" href="index.html">Back to the graveyard</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- The checks run here, out of sight, so they don't disturb your mirror. -->
+  <iframe id="test-frame" class="test-frame" aria-hidden="true" tabindex="-1" title="Spell checker"></iframe>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+  <script src="js/levels.js?v=6"></script>
+  <script src="js/engine.js?v=6"></script>
+  <script src="js/haunt.js?v=6"></script>
+  <script src="js/play.js?v=6"></script>
+</body>
+</html>

@@ -1,0 +1,700 @@
+/* Web of Wonders: one stylesheet for the whole graveyard.
+   Feel free to borrow anything here for your own site. */
+
+:root {
+  --ink: #0d0a12;
+  --ink-2: #16101e;
+  --ink-3: #221930;
+  --line: #3d2d4d;
+  --bone: #e8dcc0;
+  --bone-dim: #b3a78e;
+  --blood: #b3142e;
+  --blood-dim: #5e0b19;
+  --ecto: #8fd16a;
+  --candle: #f2c14e;
+  --mist: #9a8fb0;
+
+  --font-display: "Pirata One", "UnifrakturMaguntia", Georgia, serif;
+  --font-body: "IM Fell English", Georgia, serif;
+  --font-pixel: "VT323", "Courier New", monospace;
+  --font-code: "Courier Prime", "Courier New", monospace;
+
+  /* The pixel cursors from Act IV: a ghostly arrow, and a blood-red one for links */
+  --cursor: url("../img/cursor-ghost.png") 2 2, auto;
+  --cursor-point: url("../img/cursor-blood.png") 2 2, pointer;
+
+  /* Windows-98-ish bevels: light on the top-left, dark on the bottom-right */
+  --bevel-light: #6b5a80;
+  --bevel-dark: #08050c;
+}
+
+* { box-sizing: border-box; }
+
+html {
+  scrollbar-color: var(--line) var(--ink);
+}
+
+body {
+  margin: 0;
+  background-color: var(--ink);
+  /* A tiled wall of skulls, darkened a little so words stay readable on top */
+  background-image:
+    linear-gradient(rgba(13, 10, 18, .55), rgba(13, 10, 18, .55)),
+    url("../img/gifs/bg-skulls.gif");
+  background-attachment: fixed;
+  color: var(--bone);
+  font-family: var(--font-body);
+  font-size: 18px;
+  line-height: 1.55;
+  cursor: var(--cursor);
+}
+
+a, button, summary, label { cursor: var(--cursor-point); }
+textarea { cursor: text; }
+
+a { color: var(--ecto); text-underline-offset: 3px; }
+a:hover, a:focus-visible { color: var(--candle); text-shadow: 0 0 6px rgba(242, 193, 78, .6); }
+
+:focus-visible { outline: 2px dashed var(--candle); outline-offset: 2px; }
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+  font-weight: normal;
+  letter-spacing: .5px;
+  line-height: 1.15;
+}
+
+code, pre, textarea { font-family: var(--font-code); }
+
+code {
+  background: var(--ink-3);
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  padding: 0 .3em;
+  font-size: .82em;
+  color: #f0e2bf;
+  white-space: nowrap;
+}
+
+pre code { white-space: pre; border: 0; padding: 0; background: none; font-size: 1em; }
+
+.pixel { font-family: var(--font-pixel); letter-spacing: .5px; }
+.small { font-size: 15px; color: var(--bone-dim); }
+
+::selection { background: var(--blood); color: #fff; }
+
+/* ---------- moving things (all switched off in calm mode) ---------- */
+
+.flicker { animation: flicker 5s infinite; }
+
+@keyframes flicker {
+  0%, 100% { opacity: 1; text-shadow: 0 0 10px rgba(179, 20, 46, .8); }
+  45% { opacity: 1; }
+  47% { opacity: .55; }
+  49% { opacity: 1; }
+  70% { text-shadow: 0 0 18px rgba(179, 20, 46, 1); }
+}
+
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+@keyframes blink {
+  50% { visibility: hidden; }
+}
+
+@keyframes sparkle {
+  from { opacity: 1; transform: translateY(0) scale(1); }
+  to { opacity: 0; transform: translateY(18px) scale(.4); }
+}
+
+.new-blink { color: #fff200; text-shadow: 0 0 4px #ff0; animation: blink 1s steps(1) infinite; }
+
+.sparkle {
+  position: fixed;
+  z-index: 1000;
+  pointer-events: none;
+  font-size: 14px;
+  line-height: 1;
+  text-shadow: 0 0 4px currentColor;
+  animation: sparkle .8s ease-out forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+html.calm *, html.calm *::before, html.calm *::after { animation: none !important; transition: none !important; }
+
+/* ---------- shared bits ---------- */
+
+/* Every box is a little window, with a bevelled frame and a title bar */
+.box {
+  background: var(--ink-2);
+  border: 3px solid;
+  border-color: var(--bevel-light) var(--bevel-dark) var(--bevel-dark) var(--bevel-light);
+  box-shadow: 5px 5px 0 rgba(0, 0, 0, .6);
+  padding: 14px 16px;
+  margin: 0 0 24px;
+}
+
+.box > h2 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-pixel);
+  font-size: 20px;
+  text-transform: lowercase;
+  letter-spacing: 1px;
+  background: linear-gradient(90deg, #6e0c1c, #b3142e 55%, #3a0c16);
+  color: #fff4dc;
+  text-shadow: 1px 1px 0 #000;
+  margin: -14px -16px 12px;
+  padding: 1px 6px 1px 10px;
+}
+
+.box > h2::before { content: "✝"; color: var(--candle); }
+
+/* The pretend minimise / maximise / close buttons */
+.box > h2::after {
+  content: "_ □ ×";
+  content: "_ □ ×" / "";
+  margin-left: auto;
+  padding: 0 4px;
+  font-size: 15px;
+  letter-spacing: 5px;
+  color: #000;
+  background: #c8bcd8;
+  border: 2px solid;
+  border-color: #fff #4a3d58 #4a3d58 #fff;
+  line-height: 1.1;
+}
+
+.btn, .toggle {
+  font: inherit;
+  color: var(--bone);
+  background: #2a2036;
+  border: 2px solid;
+  border-color: var(--bevel-light) var(--bevel-dark) var(--bevel-dark) var(--bevel-light);
+  border-radius: 0;
+  padding: 3px 12px;
+}
+.btn:hover, .toggle:hover { color: var(--ecto); }
+.btn:active, .toggle:active { border-color: var(--bevel-dark) var(--bevel-light) var(--bevel-light) var(--bevel-dark); }
+.btn-small { padding: 2px 8px; font-family: var(--font-pixel); font-size: 17px; }
+.btn-quiet { background: transparent; }
+
+.toggle { font-size: 17px; padding: 1px 10px; }
+.toggle[aria-pressed="true"] {
+  background: var(--ecto);
+  color: var(--ink);
+  border-color: var(--bevel-dark) #c9f5b0 #c9f5b0 var(--bevel-dark);
+}
+.toggle-danger:hover { color: #ff8091; }
+
+.cast {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-size: 22px;
+  color: #fff4dc;
+  background: linear-gradient(#c21b38, #7d0d20);
+  border: 3px solid;
+  border-color: #ff8a9b #3a0610 #3a0610 #ff8a9b;
+  border-radius: 0;
+  box-shadow: 0 0 12px rgba(179, 20, 46, .5);
+  padding: 3px 22px;
+  text-decoration: none;
+  text-shadow: 1px 1px 0 #000;
+}
+.cast:hover, .cast:focus-visible { color: #fff; text-shadow: 0 0 6px #fff; box-shadow: 0 0 20px rgba(242, 193, 78, .6); }
+.cast:active { border-color: #3a0610 #ff8a9b #ff8a9b #3a0610; }
+
+/* Lots of old gifs sit on a solid black square. "lighten" blends black away into whatever's
+   behind it. (data-gif is where calm mode keeps a frozen gif's real address.) */
+img[src*="gifs/"]:not([src*="button"]),
+img[data-gif*="gifs/"]:not([data-gif*="button"]) {
+  mix-blend-mode: lighten;
+}
+
+/* Gif dividers, the old web's <hr> */
+.divider { display: block; max-width: 100%; height: auto; margin: 4px auto 20px; }
+.cast:disabled { opacity: .6; }
+
+.aside-note {
+  border-left: 3px solid var(--ecto);
+  background: rgba(143, 209, 106, .07);
+  padding: 6px 12px;
+  font-size: 16px;
+}
+
+pre.spell {
+  background: #0a070e;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--blood);
+  padding: 10px 12px;
+  overflow-x: auto;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #f0e2bf;
+}
+
+/* The 88x31 relics */
+.relic {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  width: 88px;
+  height: 31px;
+  background: var(--relic-bg, #222);
+  color: var(--relic-fg, #eee);
+  border: 1px solid currentColor;
+  outline: 1px solid #000;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .5);
+  font-family: var(--font-pixel);
+  line-height: 1;
+  text-align: center;
+  overflow: hidden;
+  vertical-align: middle;
+}
+.relic b { font-weight: normal; font-size: 15px; letter-spacing: .5px; }
+.relic i { font-style: normal; font-size: 11px; letter-spacing: .5px; opacity: .85; }
+.relic-empty { background: transparent; border: 1px dashed var(--line); outline: 0; box-shadow: none; }
+
+/* Wisp the will-o'-the-wisp */
+.wisp { display: flex; gap: 14px; align-items: flex-start; }
+.wisp-orb {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  margin-top: 8px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 40%, #eaffdc, #8fd16a 45%, rgba(143, 209, 106, 0) 72%);
+  box-shadow: 0 0 22px 6px rgba(143, 209, 106, .35);
+  animation: bob 3.5s ease-in-out infinite;
+}
+.wisp-says {
+  position: relative;
+  background: var(--ink-3);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 2px 14px;
+}
+.wisp-says em { color: #d9ffc2; }
+.wisp-small p { margin: 0; font-size: 16px; }
+
+/* ===================================================================
+   The graveyard (index.html)
+   =================================================================== */
+
+.site { max-width: 1060px; margin: 0 auto; padding: 0 16px 30px; }
+
+.corner-web { position: absolute; top: 0; right: 0; z-index: 1; pointer-events: none; }
+
+.banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+  padding: 24px 0 6px;
+}
+.banner-middle { min-width: 0; }
+.banner h1 { font-size: clamp(40px, 9vw, 84px); margin: 0; color: #f6e7c8; }
+.banner-moon { display: block; margin: 0 auto -6px; }
+.banner-skull { flex: none; }
+.banner-skull-right { transform: scaleX(-1); }
+.tagline { font-style: italic; color: var(--bone-dim); margin: 4px 0 10px; font-size: 20px; text-shadow: 1px 1px 2px #000; }
+
+.marquee {
+  overflow: hidden;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: #0a070e;
+  font-family: var(--font-pixel);
+  font-size: 20px;
+  color: var(--ecto);
+  white-space: nowrap;
+  margin-bottom: 26px;
+}
+.marquee-track { display: inline-flex; animation: marquee 40s linear infinite; }
+.marquee-track span { padding-right: 2em; }
+
+.layout { display: flex; gap: 26px; align-items: flex-start; }
+.sidebar { flex: 0 0 260px; }
+.content { flex: 1; min-width: 0; }
+
+.status { margin: 12px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; font-size: 16px; }
+.status dt { font-family: var(--font-pixel); color: var(--mist); font-size: 17px; }
+.status dd { margin: 0; }
+
+.relic-wall { display: flex; flex-wrap: wrap; gap: 6px; }
+
+.settings { list-style: none; margin: 0; padding: 0; }
+.settings li { margin-bottom: 8px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; }
+
+.counter-box { text-align: center; }
+.watching { display: block; margin: 0 auto 4px; }
+
+.neighbours { list-style: none; margin: 0; padding: 0; }
+.neighbours li { margin-bottom: 10px; }
+.neighbours img { display: block; margin-bottom: 2px; }
+
+.intro-tomb { float: right; margin: 0 0 8px 12px; }
+.counter {
+  display: inline-block;
+  margin: 2px 0;
+  font-size: 34px;
+  letter-spacing: 4px;
+  background: #000;
+  color: #ff4d64;
+  border: 2px inset #555;
+  padding: 0 8px;
+  text-shadow: 0 0 6px rgba(255, 77, 100, .7);
+}
+
+.intro p { margin: 0 0 12px; }
+.start-row { text-align: center; margin: 18px 0 6px !important; }
+
+.act-blurb { margin: 0 0 14px; color: var(--mist); font-style: italic; }
+
+.graves {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 16px;
+}
+
+.grave-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 4px;
+  height: 100%;
+  min-height: 160px;
+  padding: 22px 10px 12px;
+  background: linear-gradient(#3a3444, #241f2c);
+  border: 2px solid #4d4559;
+  border-bottom-width: 6px;
+  border-radius: 60px 60px 4px 4px;
+  color: var(--bone);
+  text-decoration: none;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .08), 0 6px 0 -2px #0a070e;
+  transition: transform .2s, box-shadow .2s;
+}
+a.grave-inner:hover, a.grave-inner:focus-visible {
+  transform: translateY(-4px);
+  color: var(--bone);
+  text-shadow: none;
+  box-shadow: 0 0 18px rgba(143, 209, 106, .35), 0 10px 0 -2px #0a070e;
+}
+.grave { position: relative; }
+.grave-gif {
+  position: absolute;
+  top: -18px;
+  right: -6px;
+  width: 46px;
+  height: auto;
+  pointer-events: none;
+  z-index: 1;
+}
+.grave-coffin { width: 60px; height: auto; }
+.grave-num { font-size: 22px; color: var(--mist); }
+.grave-title { font-family: var(--font-display); font-size: 19px; line-height: 1.15; flex: 1; }
+.grave-state { font-size: 16px; }
+
+.is-open .grave-state { color: var(--ecto); }
+.is-done .grave-inner { background: linear-gradient(#3e3226, #261d16); border-color: #7a6034; }
+.is-done .grave-state { color: var(--candle); }
+.is-sealed .grave-inner { opacity: .45; filter: grayscale(1); }
+.is-sealed .grave-state { color: var(--mist); }
+
+/* Act IV: the forbidden arts */
+.act-forbidden {
+  border-color: var(--blood-dim);
+  box-shadow: 0 0 0 3px var(--ink), 0 0 0 4px var(--blood), 0 0 30px rgba(179, 20, 46, .25);
+}
+.act-forbidden > h2 { background: linear-gradient(90deg, #2a0610, #6e0c1c 50%, #2a0610); }
+.badge-advanced { color: #ff8a9b; }
+.act-forbidden .grave-inner { background: linear-gradient(#3a1a22, #1e0d12); border-color: #6e2a36; }
+.act-forbidden .is-done .grave-inner { background: linear-gradient(#4a1420, #250a10); border-color: #b3142e; }
+
+.forbidden-act .act-label { color: #ff8a9b; }
+.forbidden-act .act-label::after { content: " ☠ advanced"; }
+
+.site-footer { text-align: center; border-top: 1px dashed var(--line); padding-top: 18px; margin-top: 10px; }
+.buttons-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.badge88 {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 88px;
+  height: 31px;
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  line-height: 1;
+  background: #000;
+  color: var(--ecto);
+  border: 1px solid var(--ecto);
+}
+.badge-alt { background: var(--blood-dim); color: var(--candle); border-color: var(--candle); }
+
+@media (max-width: 760px) {
+  .layout { flex-direction: column-reverse; }
+  .sidebar { flex: none; width: 100%; }
+}
+
+/* ===================================================================
+   A chamber (play.html)
+   =================================================================== */
+
+.play-page { height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+
+.topbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 6px 16px;
+  background: #0a070e;
+  border-bottom: 1px solid var(--line);
+  font-size: 16px;
+}
+.topbar-where { color: var(--mist); font-size: 19px; flex: 1; }
+.topbar-relics { color: var(--candle); font-size: 19px; display: flex; align-items: center; gap: 4px; }
+.topbar-home { display: flex; align-items: center; gap: 4px; }
+.topbar img { display: block; }
+
+.play {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(320px, 1fr) minmax(380px, 1.25fr) minmax(320px, 1fr);
+}
+
+.pane {
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+  border-right: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+}
+.pane:last-child { border-right: 0; }
+
+.pane { background: rgba(13, 10, 18, .93); }
+
+.pane-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 8px 3px 12px;
+  background: linear-gradient(90deg, #6e0c1c, #b3142e 55%, #3a0c16);
+  border-bottom: 2px solid var(--bevel-dark);
+}
+.pane-head h2 { margin: 0; font-size: 22px; color: #fff4dc; text-shadow: 1px 1px 0 #000; display: flex; align-items: center; gap: 8px; }
+.pane-head h2 img { height: 28px; width: auto; }
+.pane-tools { display: flex; gap: 6px; flex-wrap: wrap; }
+
+/* The lesson scroll */
+.scroll { display: block; padding: 12px 20px 30px; }
+.act-label { margin: 0; color: var(--mist); font-size: 18px; }
+.chamber-heading { display: flex; align-items: center; gap: 10px; margin: 2px 0 14px; }
+.chamber-heading img { flex: none; }
+.scroll h1 { font-size: 36px; margin: 0; color: #f6e7c8; }
+.lesson { margin: 16px 0 20px; }
+.lesson h3 { font-size: 24px; margin: 20px 0 4px; }
+.lesson li { margin-bottom: 4px; }
+
+.task > h2::before { content: "☽ "; }
+.objectives { list-style: none; margin: 0; padding: 0; }
+.objective {
+  display: grid;
+  grid-template-columns: 22px 1fr;
+  column-gap: 6px;
+  padding: 5px 0;
+  border-bottom: 1px dashed var(--line);
+}
+.objective:last-child { border-bottom: 0; }
+.objective .mark { color: var(--mist); text-align: center; }
+.objective-msg { grid-column: 2; font-size: 15px; font-family: var(--font-code); color: #ff8a9b; }
+.objective-msg:empty { display: none; }
+.objective.pass .mark { color: var(--ecto); text-shadow: 0 0 6px var(--ecto); }
+.objective.pass .objective-text { color: #cde8bd; }
+.objective.fail .mark { color: #ff5a74; }
+
+.hints { margin: 8px 0 20px; }
+.hint-list { padding-left: 22px; }
+.hint-list li { margin-bottom: 6px; color: #d9ffc2; font-style: italic; }
+
+.chamber-nav { display: flex; justify-content: space-between; gap: 10px; padding-top: 14px; border-top: 1px dashed var(--line); font-size: 16px; }
+
+/* The grimoire */
+.editor {
+  flex: 1;
+  min-height: 300px;
+  display: flex;
+  background: #0a070e;
+  position: relative;
+}
+.gutter, #code {
+  margin: 0;
+  padding: 12px 0;
+  font-family: var(--font-code);
+  font-size: 15px;
+  line-height: 22px;
+  tab-size: 2;
+}
+.gutter {
+  flex: none;
+  width: 46px;
+  padding-right: 8px;
+  text-align: right;
+  color: #5d4d6e;
+  background: #0d0a12;
+  border-right: 1px solid var(--line);
+  overflow: hidden;
+  user-select: none;
+}
+#code {
+  flex: 1;
+  min-width: 0;
+  padding-left: 12px;
+  padding-right: 12px;
+  border: 0;
+  resize: none;
+  background: transparent;
+  color: #f0e2bf;
+  caret-color: var(--ecto);
+  white-space: pre;
+  overflow: auto;
+}
+#code:focus { outline: none; box-shadow: inset 0 0 0 1px var(--ecto); }
+
+.cast-row {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 10px 12px 4px;
+  border-top: 1px solid var(--line);
+}
+.cast-help { margin: 0; color: var(--mist); font-size: 16px; }
+.cast-result { flex: none; margin: 0; padding: 0 12px 10px; min-height: 1.6em; font-style: italic; color: #d9ffc2; }
+
+.shake { animation: shake .4s; }
+
+/* The scrying mirror */
+.mirror-frame {
+  flex: 1;
+  min-height: 260px;
+  padding: 10px;
+  background: radial-gradient(ellipse at center, #241a30, #0a070e 75%);
+}
+#preview {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 3px ridge #6b5a3a;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 0 24px rgba(154, 143, 176, .25);
+}
+
+.ghost-console {
+  flex: none;
+  height: 150px;
+  display: flex;
+  flex-direction: column;
+  background: #050407;
+  border-top: 1px solid var(--line);
+}
+.ghost-console h3 { margin: 0; padding: 2px 12px; font-size: 17px; color: var(--mist); border-bottom: 1px solid #1d1626; display: flex; align-items: center; gap: 6px; }
+#console { flex: 1; overflow: auto; margin: 0; padding: 4px 12px; list-style: none; font-family: var(--font-code); font-size: 14px; }
+#console li { padding: 1px 0; border-bottom: 1px solid #140f1a; white-space: pre-wrap; word-break: break-word; }
+#console li::before { content: "› "; color: #5d4d6e; }
+.console-log { color: #cfc4ae; }
+.console-info { color: var(--mist); }
+.console-warn { color: var(--candle); }
+.console-error { color: #ff6b81; }
+#console:empty::after { content: "(silence... for now)"; color: #4a3d58; font-style: italic; }
+
+/* Modals */
+.modal[hidden] { display: none; }
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(5, 3, 8, .8);
+}
+.modal-card {
+  max-width: 480px;
+  width: 100%;
+  text-align: center;
+  background: var(--ink-2);
+  border: 3px solid;
+  border-color: var(--bevel-light) var(--bevel-dark) var(--bevel-dark) var(--bevel-light);
+  box-shadow: 6px 6px 0 #000, 0 0 60px rgba(242, 193, 78, .25);
+  padding: 22px 24px;
+}
+.modal-card h2 { font-size: 34px; margin: 0 0 8px; color: var(--candle); }
+.modal-gif { display: block; margin: -6px auto 6px; }
+.modal-kicker { margin: 0; color: var(--ecto); font-size: 18px; }
+.modal-relic { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 16px 0; }
+.modal-relic .relic { transform: scale(1.6); margin: 10px 0; }
+.modal-actions { display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 10px; }
+
+/* The hidden frame where checks run (it has to be on-screen-sized to lay out properly) */
+.test-frame {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 960px;
+  height: 720px;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Medium screens: lesson on the left, grimoire over mirror on the right */
+@media (max-width: 1180px) {
+  .play { grid-template-columns: minmax(300px, 1fr) minmax(360px, 1.3fr); grid-template-rows: 1fr 1fr; }
+  .scroll { grid-row: span 2; }
+  .grimoire { border-right: 0; border-bottom: 1px solid var(--line); }
+  .ghost-console { height: 110px; }
+}
+
+/* Small screens: everything in one long column */
+@media (max-width: 800px) {
+  .play-page { height: auto; overflow: visible; display: block; }
+  .play { display: block; }
+  .pane { overflow: visible; border-right: 0; border-bottom: 1px solid var(--line); }
+  .scroll { padding: 12px 16px 24px; }
+  .editor { height: 60vh; }
+  .mirror-frame { height: 60vh; }
+  .topbar { flex-wrap: wrap; gap: 4px 14px; }
+  .topbar-where { flex-basis: 100%; order: 3; }
+}

@@ -1,0 +1,101 @@
+/* style.css: Wisp's borrowed cloak.
+
+   This stylesheet dresses your crypt in Act I, until you learn to sew your own skin in Act II.
+   Your page borrows it with this line in its <head>:
+
+     <link rel="stylesheet" href="style.css">
+
+   Have a look around. Every rule in here is something you'll learn to write yourself. */
+
+@import url("https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Pirata+One&display=swap");
+
+/* The whole page: ink-dark, with parchment-coloured words */
+body {
+  background-color: #120c18;
+  color: #e8dcc0;
+  font-family: "IM Fell English", Georgia, serif;
+  font-size: 18px;
+  line-height: 1.6;
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+/* Headings in spiky runes */
+h1, h2, h3 {
+  font-family: "Pirata One", Georgia, serif;
+  font-weight: normal;
+  color: #f2c14e;
+}
+
+h1 {
+  font-size: 52px;
+  text-align: center;
+  text-shadow: 0 0 12px #b3142e;
+  margin: 20px 0 10px;
+}
+
+h2 {
+  border-bottom: 1px dashed #3d2d4d;
+  padding-bottom: 4px;
+}
+
+/* Links glow like marsh-lights */
+a {
+  color: #8fd16a;
+}
+
+a:hover {
+  color: #f2c14e;
+  text-shadow: 0 0 6px #f2c14e;
+}
+
+/* Little crosses instead of bullet points */
+ul {
+  list-style: none;
+  padding-left: 6px;
+}
+
+ul li::before {
+  content: "✝ ";
+  color: #b3142e;
+}
+
+/* Pictures get a faint ghostly glow */
+img {
+  filter: drop-shadow(0 0 8px rgba(143, 209, 106, 0.5));
+}
+
+/* ---- The rooms of the crypt (you'll build these in Chamber V) ---- */
+
+header {
+  text-align: center;
+  border-bottom: 3px double #b3142e;
+  margin-bottom: 12px;
+}
+
+nav {
+  text-align: center;
+  padding: 8px;
+  background-color: #1c1326;
+  border: 1px solid #3d2d4d;
+}
+
+nav a {
+  margin: 0 10px;
+  text-decoration: none;
+}
+
+main {
+  background-color: #1c1326;
+  border: 1px solid #3d2d4d;
+  padding: 4px 20px;
+  margin: 16px 0;
+}
+
+footer {
+  text-align: center;
+  font-size: 14px;
+  font-style: italic;
+  color: #9a8fb0;
+}

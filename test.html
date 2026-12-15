@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chamber Tests · Web of Wonders</title>
+  <link rel="icon" href="img/candle.svg">
+  <link rel="stylesheet" href="css/style.css?v=6">
+  <style>
+    body { padding: 16px; font-family: var(--font-code); font-size: 15px; }
+    table { border-collapse: collapse; width: 100%; max-width: 900px; }
+    th, td { border: 1px solid var(--line); padding: 4px 8px; text-align: left; vertical-align: top; }
+    .ok { color: var(--ecto); }
+    .bad { color: #ff6b81; }
+  </style>
+</head>
+<body>
+  <h1>Chamber self-test</h1>
+  <p>Every chamber's <strong>solution</strong> must pass all its objectives, and its <strong>starter</strong> must not.
+     Run this after adding or changing a chamber. Needs an internet connection (jQuery and fonts load from CDNs).</p>
+  <p id="summary">Running…</p>
+  <table>
+    <thead><tr><th>#</th><th>chamber</th><th>solution passes</th><th>starter fails</th></tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+
+  <iframe id="test-frame" class="test-frame" aria-hidden="true" tabindex="-1" title="Spell checker"></iframe>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+  <script src="js/levels.js?v=6"></script>
+  <script src="js/engine.js?v=6"></script>
+  <script>
+    $(async function () {
+      var frame = $('#test-frame')[0];
+      var failures = 0;
+      for (var i = 0; i < WOW.levels.length; i++) {
+        var level = WOW.levels[i];
+        var $row = $('<tr>').appendTo('#rows');
+        $('<td>').text(i + 1).appendTo($row);
+        $('<td>').text(level.id).appendTo($row);
+
+        var sol = await WOW.check(level, level.solution, frame, 'test');
+        var solBad = sol.map(function (r, j) { return r.pass ? null : '#' + (j + 1) + ': ' + r.msg; }).filter(Boolean);
+        $('<td>').addClass(solBad.length ? 'bad' : 'ok').text(solBad.length ? solBad.join(' | ') : '✦ all ' + sol.length).appendTo($row);
+
+        var start = await WOW.check(level, level.starter, frame, 'test');
+        var startPasses = start.every(function (r) { return r.pass; });
+        $('<td>').addClass(startPasses ? 'bad' : 'ok')
+          .text(startPasses ? 'starter already passes!' : '✦ ' + start.filter(function (r) { return !r.pass; }).length + ' unmet')
+          .appendTo($row);
+
+        if (solBad.length || startPasses) failures++;
+      }
+      $('#summary').addClass(failures ? 'bad' : 'ok')
+        .text(failures ? failures + ' chamber(s) need attention.' : 'All ' + WOW.levels.length + ' chambers are sound.');
+      window.__wowTestDone = { failures: failures };
+    });
+  </script>
+</body>
+</html>

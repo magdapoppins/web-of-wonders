@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Web of Wonders</title>
+  <meta name="description" content="A haunted little school for hand-made homepages. Learn HTML, CSS and jQuery by restoring a crypt on the old web.">
+  <link rel="icon" href="img/favicon-skull.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=IM+Fell+English:ital@0;1&family=Pirata+One&family=VT323&display=swap">
+  <link rel="stylesheet" href="css/style.css?v=6">
+</head>
+<body class="map-page">
+  <!-- Hello, source-reader. You're exactly who this site is for. -->
+
+  <img class="corner-web" src="img/gifs/spider-web.gif" alt="" width="150">
+
+  <div class="site">
+    <header class="banner">
+      <img class="banner-skull" src="img/gifs/skull-blue-eyes.gif" alt="" width="60">
+      <div class="banner-middle">
+        <img class="banner-moon" src="img/gifs/bat-moon.gif" alt="" width="90">
+        <h1 class="flicker">Web of Wonders</h1>
+        <p class="tagline">a haunted little school for hand-made homepages</p>
+      </div>
+      <img class="banner-skull banner-skull-right" src="img/gifs/skull-blue-eyes.gif" alt="" width="60">
+    </header>
+
+    <img class="divider" src="img/gifs/divider-blood.gif" alt="" width="532">
+
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <span>&#10022; welcome, wanderer &#10022; the old web isn't dead, it's just haunted &#10022; learn html, css &amp; jquery by candlelight &#10022; view source is always allowed &#10022; best viewed at 3am in 800&times;600 &#10022;</span>
+        <span>&#10022; welcome, wanderer &#10022; the old web isn't dead, it's just haunted &#10022; learn html, css &amp; jquery by candlelight &#10022; view source is always allowed &#10022; best viewed at 3am in 800&times;600 &#10022;</span>
+      </div>
+    </div>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <section class="box">
+          <h2>the caretaker</h2>
+          <div class="wisp wisp-small">
+            <div class="wisp-orb" aria-hidden="true"></div>
+            <p><strong>Wisp</strong> kept a homepage here in 2004, then stopped updating it. Now they haunt the graveyard and teach anyone who wanders in.</p>
+          </div>
+          <dl class="status">
+            <dt>mood</dt><dd id="wisp-mood">flickering</dd>
+            <dt>listening to</dt><dd>dial-up tones, slowed down</dd>
+            <dt>reading</dt><dd>your source code</dd>
+          </dl>
+        </section>
+
+        <section class="box">
+          <h2>reliquary</h2>
+          <p class="small">Each chamber you finish leaves an 88&times;31 button behind.</p>
+          <div class="relic-wall" id="relic-wall"></div>
+        </section>
+
+        <section class="box">
+          <h2>settings</h2>
+          <ul class="settings">
+            <li><button type="button" class="toggle pixel" id="calm-toggle" aria-pressed="false">calm mode</button>
+              <span class="small">freezes the gifs, stops the flicker</span></li>
+            <li><button type="button" class="toggle pixel" id="key-toggle" aria-pressed="false">skeleton key</button>
+              <span class="small">unlock every chamber</span></li>
+            <li><button type="button" class="toggle pixel toggle-danger" id="forget-btn">forget me</button>
+              <span class="small">erase all progress</span></li>
+          </ul>
+        </section>
+
+        <section class="box counter-box">
+          <h2>visitors</h2>
+          <img class="watching" src="img/gifs/eyes-glowing.gif" alt="" width="38">
+          <p class="small">you are visitor number</p>
+          <p class="counter pixel" id="counter" aria-live="off">000666</p>
+          <p class="small">(well, this browser has been here that many times, plus a few ghosts)</p>
+        </section>
+
+        <section class="box">
+          <h2>spooky neighbours</h2>
+          <ul class="neighbours">
+            <li><a href="https://horrorgifs.neocities.org" target="_blank" rel="noopener"><img src="img/gifs/button-horrorgifs.gif" alt="The Horror GIF Necronomicon" width="88" height="31"></a>
+              <span class="small">where every gif on this site came from: 8000+ more, free to download</span></li>
+            <li><a href="https://neocities.org" target="_blank" rel="noopener">Neocities</a>
+              <span class="small">free hosting for your own haunted homepage</span></li>
+          </ul>
+        </section>
+      </aside>
+
+      <main class="content">
+        <section class="box intro">
+          <h2>a note on the gate</h2>
+          <img class="intro-tomb" src="img/gifs/tombstone-moon.gif" alt="" width="110">
+          <p>Long ago, before feeds and algorithms, people built their own little corners of the internet by hand. They had glittery text, guestbooks, shrines to their favourite bands, and sidebars full of tiny buttons. Most of those sites are gone now. The ones that are left are <em>haunted</em>.</p>
+          <p>You're going to learn to build one. You'll write real <strong>HTML</strong>, <strong>CSS</strong> and <strong>JavaScript/jQuery</strong> in a spellbook, see it come alive in a mirror, and by the end you'll have a homepage of your own to put on <a href="https://neocities.org" target="_blank" rel="noopener">Neocities</a>.</p>
+          <p>Below the crypt are the <strong>Forbidden Arts</strong>: harder chambers on filters, textures, cursors, favicons and sound, with less help from Wisp.</p>
+          <p class="start-row"><a class="cast" id="continue-link" href="play.html">Enter the graveyard</a></p>
+        </section>
+
+        <img class="divider" src="img/gifs/divider-bats.gif" alt="" width="516">
+
+        <div id="acts"></div>
+      </main>
+    </div>
+
+    <footer class="site-footer">
+      <img class="divider" src="img/gifs/divider-tombstones.gif" alt="" width="430">
+      <div class="buttons-row" aria-label="Badges">
+        <span class="badge88">MADE WITH<br>NOTEPAD</span>
+        <span class="badge88 badge-alt">JQUERY<br>3.7.1</span>
+        <span class="badge88">BEST VIEWED<br>AT 3AM</span>
+        <span class="badge88 badge-alt">VIEW<br>SOURCE!</span>
+        <a href="https://horrorgifs.neocities.org" target="_blank" rel="noopener"><img src="img/gifs/button-horrorgifs.gif" alt="The Horror GIF Necronomicon" width="88" height="31"></a>
+      </div>
+      <p class="small">Web of Wonders &middot; plain HTML, CSS &amp; jQuery, no build step &middot; right-click &rarr; view source, it's all yours to learn from</p>
+      <p class="small">Animated gifs from <a href="https://horrorgifs.neocities.org" target="_blank" rel="noopener">The Horror GIF Necronomicon</a>, saved and hosted here as it asks. Please don't hotlink them from us either!</p>
+    </footer>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
+  <script src="js/levels.js?v=6"></script>
+  <script src="js/engine.js?v=6"></script>
+  <script src="js/haunt.js?v=6"></script>
+  <script src="js/map.js?v=6"></script>
+</body>
+</html>

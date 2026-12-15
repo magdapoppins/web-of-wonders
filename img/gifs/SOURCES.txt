@@ -1,0 +1,23 @@
+# Gifs in this folder come from The Horror GIF Necronomicon (https://horrorgifs.neocities.org)
+# Downloaded 2026-12-15 and hosted here, as the site asks (save and upload, don't hotlink).
+# local name <- original path
+divider-bones.gif <- https://horrorgifs.neocities.org/lines/0042.gif
+divider-blood.gif <- https://horrorgifs.neocities.org/lines/1.gif
+divider-bats.gif <- https://horrorgifs.neocities.org/lines/2.gif
+divider-tombstones.gif <- https://horrorgifs.neocities.org/lines/0047.gif
+skull-blue-eyes.gif <- https://horrorgifs.neocities.org/gifs/Skull/Skull%20%288%29.gif
+skull-jewelled.gif <- https://horrorgifs.neocities.org/gifs/Skull/Skull%20%286%29.gif
+skull-red.gif <- https://horrorgifs.neocities.org/gifs/Skull/Skull%20%2820%29.gif
+ghost-wavy.gif <- https://horrorgifs.neocities.org/gifs/Ghost/Ghost%20%289%29.gif
+ghost-small.gif <- https://horrorgifs.neocities.org/gifs/Ghost/Ghost%20%2814%29.gif
+bat-flap.gif <- https://horrorgifs.neocities.org/gifs/Bat/Bat%20%283%29.gif
+bat-white.gif <- https://horrorgifs.neocities.org/gifs/Bat/Bat%20%2812%29.gif
+bat-moon.gif <- https://horrorgifs.neocities.org/gifs/Bat/Bat%20%282%29.gif
+spider-web.gif <- https://horrorgifs.neocities.org/gifs/Spider/Spider%20%284%29.gif
+tombstone-rip.gif <- https://horrorgifs.neocities.org/gifs/Tombstone/Tombstone%20%283%29.gif
+tombstone-moon.gif <- https://horrorgifs.neocities.org/gifs/Tombstone/Tombstone%20%284%29.gif
+coffin-purple.gif <- https://horrorgifs.neocities.org/gifs/Casket/Casket%20%286%29.gif
+grimoire.gif <- https://horrorgifs.neocities.org/gifs/Book/Book%20%287%29.gif
+eyes-glowing.gif <- https://horrorgifs.neocities.org/gifs/Eye/Eye%20%283%29.gif
+bg-skulls.gif <- https://horrorgifs.neocities.org/bg/Skull/R/R%20%2836%29.gif
+button-horrorgifs.gif <- https://horrorgifs.neocities.org/horrorgifs1.gif
