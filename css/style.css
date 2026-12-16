@@ -172,6 +172,8 @@ html.calm *, html.calm *::before, html.calm *::after { animation: none !importan
   content: "_ □ ×";
   content: "_ □ ×" / "";
   margin-left: auto;
+  flex-shrink: 0;
+  white-space: nowrap;
   padding: 0 4px;
   font-size: 15px;
   letter-spacing: 5px;

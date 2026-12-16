@@ -37,14 +37,18 @@ $(function () {
         var $grave = $('<li class="grave">')
           .addClass(done ? 'is-done' : open ? 'is-open' : 'is-sealed')
           .appendTo($graves);
-        var $inner = open ? $('<a>').attr('href', 'play.html?chamber=' + level.id) : $('<div>');
+        // Sealed graves link too: the chamber then says what to finish first.
+        var $inner = $('<a>').attr('href', 'play.html?chamber=' + level.id);
         $inner.addClass('grave-inner').appendTo($grave);
         // A coffin on sealed graves, a risen ghost on restored ones, and a bat over the one that's next.
         var gif = done ? 'ghost-small.gif' : level === firstOpen ? 'bat-flap.gif' : null;
         if (gif) $('<img class="grave-gif" alt="">').attr('src', 'img/gifs/' + gif).appendTo($grave);
         $('<span class="grave-num pixel">').text(WOW.roman(i + 1)).appendTo($inner);
         $('<span class="grave-title">').text(level.title).appendTo($inner);
-        if (!open) $('<img class="grave-coffin" alt="" src="img/gifs/coffin-purple.gif">').appendTo($inner);
+        if (!open) {
+          $('<img class="grave-coffin" alt="" src="img/gifs/coffin-purple.gif">').appendTo($inner);
+          $inner.attr('title', 'Needs: ' + WOW.needs(p, level).map(function (l) { return l.title; }).join(', '));
+        }
         $('<span class="grave-state pixel">')
           .text(done ? '✦ restored' : open ? '☽ open' : '✝ sealed')
           .appendTo($inner);

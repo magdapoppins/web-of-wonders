@@ -23,6 +23,8 @@
     p.done = p.done || {};
     p.code = p.code || {};
     p.hints = p.hints || {};
+    // Chamber XVI used to be the 'candle' (a light mode); keep anyone who finished it moving.
+    if (p.done.candle) { p.done.counter = true; delete p.done.candle; }
     return p;
   };
 
@@ -34,8 +36,27 @@
     try { localStorage.removeItem(KEY); } catch (e) { /* nothing to forget */ }
   };
 
+  WOW.byId = function (id) {
+    return WOW.levels.filter(function (l) { return l.id === id; })[0];
+  };
+
+  // The chambers a level still waits on: its `requires` that aren't finished yet.
+  WOW.needs = function (p, level) {
+    return (level.requires || []).filter(function (id) { return !p.done[id]; }).map(WOW.byId);
+  };
+
   WOW.unlocked = function (p, index) {
-    return p.skeletonKey || index === 0 || !!p.done[WOW.levels[index - 1].id];
+    return !!p.skeletonKey || !WOW.needs(p, WOW.levels[index]).length;
+  };
+
+  // Where to go after a chamber: the next open, unfinished one, looking forwards first.
+  WOW.nextOpen = function (p, index) {
+    var n = WOW.levels.length;
+    for (var step = 1; step < n; step++) {
+      var i = (index + step) % n;
+      if (!p.done[WOW.levels[i].id] && WOW.unlocked(p, i)) return WOW.levels[i];
+    }
+    return null;
   };
 
   WOW.act = function (id) {
