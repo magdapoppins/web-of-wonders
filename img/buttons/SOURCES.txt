@@ -1,0 +1,3 @@
+# Link buttons for other sites, saved and hosted here rather than hotlinked.
+# local name <- original URL (maker)
+32bit-cafe.gif <- https://32bit.cafe/linktous/32b-neon.gif (made by Zeus, https://zeusofthecrows.github.io/stadt/), downloaded 2026-12-16

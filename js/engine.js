@@ -16,6 +16,11 @@
 
   var KEY = 'web-of-wonders:progress';
 
+  // Chambers that changed id: old id -> new id. Old links still find them, and finishing
+  // the old one still counts (so later chambers stay open). Its code and hints belonged to
+  // different content, so those go.
+  WOW.renamed = { candle: 'counter' };
+
   WOW.progress = function () {
     var p = null;
     try { p = JSON.parse(localStorage.getItem(KEY)); } catch (e) { /* private window, etc. */ }
@@ -23,6 +28,12 @@
     p.done = p.done || {};
     p.code = p.code || {};
     p.hints = p.hints || {};
+    Object.keys(WOW.renamed).forEach(function (old) {
+      if (p.done[old]) p.done[WOW.renamed[old]] = true;
+      delete p.done[old];
+      delete p.code[old];
+      delete p.hints[old];
+    });
     return p;
   };
 
@@ -34,8 +45,27 @@
     try { localStorage.removeItem(KEY); } catch (e) { /* nothing to forget */ }
   };
 
+  WOW.byId = function (id) {
+    return WOW.levels.filter(function (l) { return l.id === id; })[0];
+  };
+
+  // The chambers a level still waits on: its `requires` that aren't finished yet.
+  WOW.needs = function (p, level) {
+    return (level.requires || []).filter(function (id) { return !p.done[id]; }).map(WOW.byId);
+  };
+
   WOW.unlocked = function (p, index) {
-    return p.skeletonKey || index === 0 || !!p.done[WOW.levels[index - 1].id];
+    return !!p.skeletonKey || !WOW.needs(p, WOW.levels[index]).length;
+  };
+
+  // Where to go after a chamber: the next open, unfinished one, looking forwards first.
+  WOW.nextOpen = function (p, index) {
+    var n = WOW.levels.length;
+    for (var step = 1; step < n; step++) {
+      var i = (index + step) % n;
+      if (!p.done[WOW.levels[i].id] && WOW.unlocked(p, i)) return WOW.levels[i];
+    }
+    return null;
   };
 
   WOW.act = function (id) {

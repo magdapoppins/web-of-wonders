@@ -172,6 +172,8 @@ html.calm *, html.calm *::before, html.calm *::after { animation: none !importan
   content: "_ □ ×";
   content: "_ □ ×" / "";
   margin-left: auto;
+  flex-shrink: 0;
+  white-space: nowrap;
   padding: 0 4px;
   font-size: 15px;
   letter-spacing: 5px;
@@ -422,6 +424,12 @@ a.grave-inner:hover, a.grave-inner:focus-visible {
 .is-done .grave-inner { background: linear-gradient(#3e3226, #261d16); border-color: #7a6034; }
 .is-done .grave-state { color: var(--candle); }
 .is-sealed .grave-inner { opacity: .45; filter: grayscale(1); }
+/* Sealed graves are links (to say what to finish first), but shouldn't look playable */
+.is-sealed a.grave-inner:hover, .is-sealed a.grave-inner:focus-visible {
+  transform: none;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .08), 0 6px 0 -2px #0a070e;
+}
+.is-sealed a.grave-inner:focus-visible { outline: 2px dashed var(--mist); }
 .is-sealed .grave-state { color: var(--mist); }
 
 /* Act IV: the forbidden arts */

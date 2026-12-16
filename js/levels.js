@@ -5,6 +5,8 @@
 
      id          short name, used in the address bar (play.html?chamber=id)
      act         which act it belongs to (see WOW_ACTS)
+     requires    ids of the chambers that must be finished before this one opens
+                 (only what it really builds on, so players can choose their own path)
      title       the chamber's name
      relic       the 88x31 button the player wins: { top, bottom, bg, fg }
      story       what Wisp says when you arrive (HTML)
@@ -14,6 +16,8 @@
      hints       revealed one at a time
      starter     the code the grimoire starts with
      solution    one working answer (test.html checks that it passes)
+     hollowMoon  true for chambers that build The Hollow Moon: their starter and solution
+                 are made by hollowMoon() from the chambers they build on, instead
      victory     what Wisp says when you win
 */
 (function () {
@@ -36,15 +40,22 @@
   // Act I borrows Wisp's stylesheet (style.css, in the project root) so the page isn't bare.
   var CLOAK = '  <link rel="stylesheet" href="style.css">\n';
 
-  // A bare page: everything a real index.html has, with the player's bit inside <body>.
-  function skeleton(body) {
-    return '<!DOCTYPE html>\n<html>\n<head>\n  <meta charset="utf-8">\n  <title></title>\n' + CLOAK + '</head>\n<body>\n\n' +
-      body + '\n</body>\n</html>\n';
-  }
-
   function indent(s, n) {
     var pad = ' '.repeat(n);
     return s.split('\n').map(function (line) { return line ? pad + line : line; }).join('\n');
+  }
+
+  // Indents everything between <body> and </body> by two spaces, to match the head.
+  function indentBody(html) {
+    return html.replace(/(<body>\n)([\s\S]*)(\n<\/body>)/, function (m, open, inner, close) {
+      return open + indent(inner, 2) + close;
+    });
+  }
+
+  // A bare page: everything a real index.html has, with the player's bit inside <body>.
+  function skeleton(body) {
+    return indentBody('<!DOCTYPE html>\n<html>\n<head>\n  <meta charset="utf-8">\n  <title></title>\n' + CLOAK + '</head>\n<body>\n\n' +
+      body + '\n</body>\n</html>\n');
   }
 
   // ---------------------------------------------------------------------------
@@ -55,10 +66,10 @@
   var FONTS = '  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pirata+One&display=swap">\n';
 
   function page(o) {
-    return '<!DOCTYPE html>\n<html>\n<head>\n  <meta charset="utf-8">\n' +
+    return indentBody('<!DOCTYPE html>\n<html>\n<head>\n  <meta charset="utf-8">\n' +
       '  <title>' + (o.title || 'The Hollow Moon') + '</title>\n' +
       (o.head || '') +
-      '  <style>\n' + o.css + '  </style>\n</head>\n<body>\n' + o.body + '\n</body>\n</html>\n';
+      '  <style>\n' + o.css + '  </style>\n</head>\n<body>\n' + o.body + '\n</body>\n</html>\n');
   }
 
   function css() {
@@ -96,7 +107,7 @@
 `,
     main: `
     main {
-      border: 3px double #b3142e;
+      border: 3px double #6e4f8a;
       padding: 20px;
       max-width: 600px;
       margin: 20px auto;
@@ -119,6 +130,25 @@
       text-decoration: none;
     }
 `,
+    nav: `
+    /* Wisp hung your nav links in a proper bar */
+    header {
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    nav {
+      text-align: center;
+      padding: 8px;
+      background-color: #1c1326;
+      border: 1px solid #3d2d4d;
+    }
+
+    nav a {
+      margin: 0 10px;
+      text-decoration: none;
+    }
+`,
     containerStart: `
     /* The centering moved here, so the sidebar and main travel together */
     .container {
@@ -136,27 +166,27 @@
 `,
     asideStart: `
     aside {
-      border: 1px dashed #8fd16a;
+      border: 1px dashed #6e4f8a;
       padding: 10px;
     }
 `,
     aside: `
     aside {
       width: 200px;
-      border: 1px dashed #8fd16a;
+      border: 1px dashed #6e4f8a;
       padding: 10px;
     }
 `,
     mainBox: `
     main {
-      border: 3px double #b3142e;
+      border: 3px double #6e4f8a;
       padding: 20px;
     }
 `,
     mainFlex: `
     main {
       flex: 1;
-      border: 3px double #b3142e;
+      border: 3px double #6e4f8a;
       padding: 20px;
     }
 `,
@@ -193,36 +223,23 @@
       display: none;
     }
 `,
-    lit: `
-    body.lit {
-      background-color: #efe3c8;
-      color: #2a1a10;
-    }
-
-    body.lit a {
-      color: #7a1020;
+    counter: `
+    #visits {
+      font-family: "Courier New", monospace;
+      background-color: #000;
+      color: #8fd16a;
+      border: 1px solid #3d2d4d;
+      padding: 2px 6px;
+      letter-spacing: 2px;
     }
 `
   };
-
-  var CSS6 = css(R.body6, R.a);
-  var CSS7 = css(R.body, R.a, R.h1);
-  var CSS8 = css(R.body, R.a, R.h1, R.main);
-  var CSS9 = css(R.body, R.a, R.h1, R.main, R.cursed, R.omen, R.navA);
-  var CSS10_START = css(R.body, R.a, R.h1, R.cursed, R.omen, R.navA, R.containerStart, R.asideStart, R.mainBox);
-  var CSS10 = css(R.body, R.a, R.h1, R.cursed, R.omen, R.navA, R.container, R.aside, R.mainFlex);
-  var CSS11 = css(R.body, R.a, R.h1, R.cursed, R.omen, R.navA, R.container, R.aside, R.mainFlex, R.hover, R.flicker);
-  var CSS13 = css(R.body, R.a, R.h1, R.cursed, R.omen, R.navA, R.container, R.aside, R.mainFlex, R.hover, R.flicker, R.awake);
-  var CSS14_START = css(R.body, R.a, R.h1, R.cursed, R.omen, R.navA, R.container, R.aside, R.mainFlex, R.hover, R.flicker, R.awake,
-    '\n    /* Hide #secret until it has been earned */\n');
-  var CSS14 = css(R.body, R.a, R.h1, R.cursed, R.omen, R.navA, R.container, R.aside, R.mainFlex, R.hover, R.flicker, R.awake, R.secret);
-  var CSS16 = css(R.body, R.a, R.h1, R.cursed, R.omen, R.navA, R.container, R.aside, R.mainFlex, R.hover, R.flicker, R.awake, R.secret, R.lit);
 
   function siteBody(o) {
     o = o || {};
     var main = '<main>\n' +
       '  <p>Welcome, traveller, to my little crypt on the web.</p>\n' +
-      '  <img src="img/ghost.svg" alt="A small white ghost, smiling shyly" width="120">\n\n' +
+      '  <img src="img/gifs/skull-blue-eyes.gif" alt="A grinning skull whose blue eyes follow you around the room" width="90">\n\n' +
       '  <h2>Things that haunt me</h2>\n' +
       '  <ul>\n' +
       '    <li>Thunderstorms at 3am</li>\n' +
@@ -253,7 +270,6 @@
     main += '</main>\n';
 
     var s = '\n<header>\n  <h1>The Hollow Moon</h1>\n' +
-      (o.candle ? '  <button id="candle">Light the candle</button>\n' : '') +
       '</header>\n\n' +
       '<nav>\n' +
       '  <a href="index.html">Home</a>\n' +
@@ -265,6 +281,7 @@
         '  <h2>Status</h2>\n' +
         '  <p id="status">Nothing stirs...</p>\n' +
         '  <p>Listening to: rain on the gutters</p>\n' +
+        (o.counter ? '  <p>Your visits: <span id="visits">0</span></p>\n  <p><button id="forget">Forget me</button></p>\n' : '') +
         '</aside>\n';
       s += '<div class="container">\n' + indent(aside, 2) + '\n' + indent(main, 2) + '</div>\n';
     } else {
@@ -319,41 +336,88 @@
       $("#fortune").text(fortunes[i]);
     });
 `,
-    candleStart: `    // The Eternal Candle:
-    // 1. When the page loads, light the candle again if it was lit last time.
-    // 2. When #candle is clicked, toggle the class "lit" on the body...
-    // 3. ...and remember the choice in localStorage.
+    counterStart: `    // The hit counter:
+    // 1. Read the visit count from localStorage. On the very first visit there isn't one yet.
+    // 2. Add 1, write it back, and show it in #visits.
+    // 3. When #forget is clicked, remove the count from localStorage.
 
 `,
-    candle: `    if (localStorage.getItem("candle") === "lit") {
-      $("body").addClass("lit");
-    }
+    counter: `    let visits = Number(localStorage.getItem("visits"));
+    visits = visits + 1;
+    localStorage.setItem("visits", visits);
+    $("#visits").text(visits);
 
-    $("#candle").on("click", function () {
-      $("body").toggleClass("lit");
-
-      if ($("body").hasClass("lit")) {
-        localStorage.setItem("candle", "lit");
-      } else {
-        localStorage.setItem("candle", "out");
-      }
+    $("#forget").on("click", function () {
+      localStorage.removeItem("visits");
+      $("#visits").text(0);
     });
 `
   };
 
   var BODY5 = siteBody();
-  var BODY10 = siteBody({ omens: 'marked', layout: true });
   var SCRIPT12 = '<script>\n' +
     '  const keeper = "Morrow";\n' +
     '  console.log("The crypt awakens for " + keeper);\n' +
     '  document.querySelector("#status").textContent = keeper + " is awake.";\n' +
     '</script>\n';
-  var FINAL = page({
-    head: FONTS,
-    css: CSS16,
-    body: siteBody({ omens: 'marked', layout: true, door: true, skull: true, candle: true,
-      script: jq([JS.wake, JS.knock, JS.skull, JS.candle]) })
-  });
+  var INCANTATION_START = '<script>\n  // Your first incantation goes here.\n\n</script>\n';
+  var SUMMON_START = '<!-- Summon jQuery on the line below, BEFORE your own script -->\n\n' +
+    '<script>\n  // Wait for the page, then change #status and wake the h1.\n\n</script>\n';
+
+  // Acts II and III build The Hollow Moon piece by piece. Players choose their own path,
+  // so a chamber's starter holds only the pieces its prerequisites taught (never the
+  // answer to a chamber they may not have done), and its solution adds its own piece.
+  //   here: the chamber being built, which gets placeholders for its own piece
+  //   has:  the chambers whose pieces are finished, as { id: true }
+  function hollowMoon(here, has) {
+    // A chamber's piece: the answer once it's done, a placeholder in its own chamber.
+    function own(id, answer, placeholder) {
+      if (has[id]) return answer;
+      return here === id ? placeholder : [];
+    }
+    var sidebar = has.seance || here === 'seance';
+    var styles = [].concat(
+      // (the body font waits until after Runes, or its h1 would inherit a new font for free)
+      own('paint', [here === 'paint' || here === 'runes' ? R.body6 : R.body, R.a], '    /* Write your CSS here */\n'),
+      own('runes', R.h1, '\n    /* Now give your h1 some runes... */\n'),
+      sidebar ? [] : own('coffin', R.main, '\n    /* Shape the coffin: style main */\n'),
+      own('names', [R.cursed, R.omen, here === 'names' ? R.navA : R.nav], '\n    /* Name and style the spirits here */\n'),
+      own('seance', [R.container, R.aside, R.mainFlex], [R.containerStart, R.asideStart, R.mainBox]),
+      own('hover', [R.hover, R.flicker], '\n    /* Make things move when watched */\n'),
+      has.summon || here === 'summon' ? R.awake : [],
+      own('knock', R.secret, '\n    /* Hide #secret until it has been earned */\n'),
+      has.counter || here === 'counter' ? R.counter : []
+    );
+
+    var script = null;
+    if (has.summon) {
+      script = jq([].concat(JS.wake,
+        own('knock', JS.knock, JS.knockStart),
+        own('skull', JS.skull, JS.skullStart),
+        own('counter', JS.counter, JS.counterStart)));
+    } else if (here === 'summon') {
+      script = SUMMON_START;
+    } else if (here === 'incantation') {
+      script = has.incantation ? SCRIPT12 : INCANTATION_START;
+    }
+
+    return page({
+      head: here === 'paint' ? '' : FONTS,
+      css: css.apply(null, styles),
+      body: siteBody({
+        omens: has.names ? 'marked' : here === 'names' ? 'plain' : null,
+        layout: sidebar || has.incantation || here === 'incantation',   // the spirits need #status
+        door: has.knock || here === 'knock',
+        skull: has.skull || here === 'skull',
+        counter: has.counter || here === 'counter',
+        script: script
+      })
+    });
+  }
+
+  // The whole site, as Raise Your Homepage starts it.
+  var FINAL = hollowMoon('raise', { paint: true, runes: true, coffin: true, names: true, seance: true, hover: true,
+    incantation: true, summon: true, knock: true, skull: true, counter: true });
 
   // ---------------------------------------------------------------------------
   // Act IV pages: new rooms for the site, each with its own small page.
@@ -569,7 +633,7 @@
     });
 `;
 
-  var WITCHING_START = `<!DOCTYPE html>
+  var WITCHING_START = indentBody(`<!DOCTYPE html>
 <html>
 <head>
   <meta charset="utf-8">
@@ -601,9 +665,9 @@
 
 </body>
 </html>
-`;
+`);
 
-  var WITCHING = `<!DOCTYPE html>
+  var WITCHING = indentBody(`<!DOCTYPE html>
 <html>
 <head>
   <meta charset="utf-8">
@@ -667,7 +731,7 @@
 
 </body>
 </html>
-`;
+`);
 
   var FILTERS = /(grayscale|sepia|blur|brightness|contrast|hue-rotate|invert|opacity|saturate|drop-shadow)\(/g;
 
@@ -712,6 +776,7 @@
     {
       id: 'gravestone',
       act: 'bones',
+      requires: [],
       title: 'The Name on the Gravestone',
       relic: { top: 'HTML', bottom: '4 THE DEAD', bg: '#1b1424', fg: '#e8dcc0' },
       story: '<p>You wake in a graveyard of forgotten websites. Every headstone is a homepage that went dark when its keeper stopped updating it.</p>' +
@@ -759,6 +824,7 @@
     {
       id: 'doorways',
       act: 'bones',
+      requires: ['gravestone'],
       title: 'Doors Between the Graves',
       relic: { top: 'LINK BACK', bottom: 'OR ELSE', bg: '#0f2416', fg: '#8fd16a' },
       story: '<p>Between the headstones, faint paths lead off into the fog. Wisp hums.</p>' +
@@ -812,25 +878,26 @@
     {
       id: 'portrait',
       act: 'bones',
+      requires: ['gravestone'],
       title: 'The Portrait That Watches',
       relic: { top: 'ALT TEXT', bottom: 'ENJOYER', bg: '#2a1238', fg: '#d8c8ff' },
       story: '<p>Inside the mausoleum there is an empty frame on the wall. Wisp drifts close to it.</p>' +
         '<p><em>"Every proper crypt has a portrait. Something to watch the visitors. Hang one, but describe it too. Not every visitor has eyes. Some of them are ghosts, some use screen readers, and some just have slow internet."</em></p>',
       lesson: '<p>Pictures use the ' + c('<img>') + ' element. It is an <strong>empty element</strong>: it has no closing tag, because there is nothing to put inside it.</p>' +
-        spell('<img src="img/ghost.svg" alt="A small white ghost, smiling shyly" width="120">') +
-        '<ul><li>' + c('src') + ' is where the picture lives. You can use ' + c('img/ghost.svg') + ', ' + c('img/moon.svg') + ', ' + c('img/skull.svg') + ', ' + c('img/bat.svg') + ' or ' + c('img/candle.svg') + '.</li>' +
+        spell('<img src="img/gifs/skull-blue-eyes.gif" alt="A grinning skull whose blue eyes follow you around the room" width="90">') +
+        '<ul><li>' + c('src') + ' is where the picture lives. The crypt has a few gifs ready: ' + c('img/gifs/skull-blue-eyes.gif') + ', ' + c('img/gifs/skull-jewelled.gif') + ', ' + c('img/gifs/ghost-small.gif') + ', ' + c('img/gifs/tombstone-rip.gif') + ' or ' + c('img/gifs/coffin-purple.gif') + '.</li>' +
         '<li>' + c('alt') + ' describes the picture. Screen readers read it aloud, and it appears if the picture ever fails to load.</li>' +
         '<li>' + c('width') + ' sets the size in pixels. The height follows along, so the picture keeps its shape.</li></ul>' +
-        '<p class="aside-note"><strong>Webmaster manners:</strong> on your real site, upload your own pictures. Don\'t <em>hotlink</em>, which means pointing ' + c('src') + ' at a picture on someone else\'s site and using up their bandwidth. Download it, upload it to your site, and credit the artist.</p>',
+        '<p class="aside-note"><strong>Webmaster manners:</strong> on your real site, upload your own pictures. Don\'t <em>hotlink</em>, which means pointing ' + c('src') + ' at a picture on someone else\'s site and using up their bandwidth. Download it, upload it to your site, and credit the artist. These gifs come from <em>The Horror GIF Necronomicon</em> (horrorgifs.neocities.org), saved and uploaded here just like that.</p>',
       objectives: [
         {
           text: 'An ' + c('<img>') + ' whose ' + c('src') + ' leads to a real picture',
           check: function (t) {
             var img = t.q('img');
-            if (!img) return 'No <img> yet. Try <img src="img/ghost.svg">';
+            if (!img) return 'No <img> yet. Try <img src="img/gifs/skull-blue-eyes.gif">';
             var src = (img.getAttribute('src') || '').trim();
             if (!src) return 'Your <img> has no src, so it doesn\'t know which picture to show.';
-            if (!img.complete || !img.naturalWidth) return 'The picture at "' + src + '" couldn\'t be found. Check the spelling, e.g. img/ghost.svg';
+            if (!img.complete || !img.naturalWidth) return 'The picture at "' + src + '" couldn\'t be found. Check the spelling, e.g. img/gifs/skull-blue-eyes.gif';
             return true;
           }
         },
@@ -850,25 +917,26 @@
             var img = t.q('img');
             if (!img) return 'No <img> yet.';
             var w = Math.round(img.getBoundingClientRect().width);
-            if (w > 200) return 'Your picture is ' + w + 'px wide, which is a lot of ghost. Add width="120" to the tag.';
+            if (w > 200) return 'Your picture is ' + w + 'px wide, which is a lot of portrait. Add width="90" to the tag.';
             if (w < 40) return 'Your picture is only ' + w + 'px wide. Hardly a portrait! Make it at least 40.';
             return true;
           }
         }
       ],
       hints: [
-        'Start with ' + c('<img src="img/ghost.svg">') + ' and see if a ghost appears in the mirror.',
+        'Start with ' + c('<img src="img/gifs/skull-blue-eyes.gif">') + ' and see if a skull appears in the mirror.',
         'Attributes all go inside the one tag, separated by spaces: ' + c('<img src="..." alt="..." width="...">') + '.',
-        'Write the width as a plain number with no "px": ' + c('width="120"') + '.'
+        'Write the width as a plain number with no "px": ' + c('width="90"') + '.'
       ],
-      starter: skeleton('<h1>The Hollow Moon</h1>\n<p>Welcome, traveller, to my little crypt on the web.</p>\n\n<h2>A portrait</h2>\n<!-- Your code here: hang a picture. Try img/ghost.svg, img/moon.svg, img/skull.svg or img/bat.svg -->\n\n'),
-      solution: skeleton('<h1>The Hollow Moon</h1>\n<p>Welcome, traveller, to my little crypt on the web.</p>\n\n<h2>A portrait</h2>\n<img src="img/ghost.svg" alt="A small white ghost, smiling shyly" width="120">\n'),
+      starter: skeleton('<h1>The Hollow Moon</h1>\n<p>Welcome, traveller, to my little crypt on the web.</p>\n\n<h2>A portrait</h2>\n<!-- Your code here: hang a picture. Try img/gifs/skull-blue-eyes.gif, img/gifs/ghost-small.gif or img/gifs/tombstone-rip.gif -->\n\n'),
+      solution: skeleton('<h1>The Hollow Moon</h1>\n<p>Welcome, traveller, to my little crypt on the web.</p>\n\n<h2>A portrait</h2>\n<img src="img/gifs/skull-blue-eyes.gif" alt="A grinning skull whose blue eyes follow you around the room" width="90">\n'),
       victory: 'The portrait settles into its frame. Its eyes follow you around the room. "Perfect," says Wisp. "Very welcoming."'
     },
 
     {
       id: 'bones',
       act: 'bones',
+      requires: ['gravestone'],
       title: 'Counting the Bones',
       relic: { top: 'LISTS', bottom: 'OF BONES', bg: '#e8dcc0', fg: '#1b1424' },
       story: '<p>An ossuary: shelves and shelves of bones, all neatly labelled. Wisp sighs.</p>' +
@@ -881,10 +949,10 @@
         '<p>Putting one element inside another is called <strong>nesting</strong>. The indenting (the spaces before each ' + c('<li>') + ') is just for you. The browser doesn\'t care, but it makes the nesting easy to see.</p>',
       objectives: [
         {
-          text: 'A ' + c('<ul>') + ' with at least three ' + c('<li>') + ' items',
+          text: 'A ' + c('<ul>') + ' or ' + c('<ol>') + ' with at least three ' + c('<li>') + ' items',
           check: function (t) {
-            var uls = t.qa('ul');
-            if (!uls.length) return 'No <ul> yet. Start with <ul>, put your items inside, end with </ul>.';
+            var uls = t.qa('ul, ol');
+            if (!uls.length) return 'No list yet. Start with <ul> (or <ol> for a numbered one), put your items inside, end with </ul>.';
             var most = Math.max.apply(null, uls.map(function (u) { return u.querySelectorAll(':scope > li').length; }));
             if (most < 3) return 'Your list has ' + most + ' item' + (most === 1 ? '' : 's') + '. Three bones at least!';
             return true;
@@ -896,7 +964,7 @@
             var lis = t.qa('li');
             if (!lis.length) return 'No <li> items yet.';
             var stray = lis.filter(function (li) { return !/^(UL|OL|MENU)$/.test(li.parentElement.tagName); });
-            return !stray.length || 'An <li> is wandering outside its list: "' + t.text(stray[0]) + '". Move it between <ul> and </ul>.';
+            return !stray.length || 'An <li> is wandering outside its list: "' + t.text(stray[0]) + '". Move it inside a <ul> or <ol>.';
           }
         }
       ],
@@ -904,14 +972,15 @@
         'Write ' + c('<ul>') + ' on one line and ' + c('</ul>') + ' a few lines below it. The items go in between.',
         'Each item is ' + c('<li>something</li>') + '.'
       ],
-      starter: skeleton('<h1>The Hollow Moon</h1>\n<p>Welcome, traveller, to my little crypt on the web.</p>\n<img src="img/ghost.svg" alt="A small white ghost, smiling shyly" width="120">\n\n<h2>Things that haunt me</h2>\n<!-- Your code here: a list of at least three things -->\n\n'),
-      solution: skeleton('<h1>The Hollow Moon</h1>\n<p>Welcome, traveller, to my little crypt on the web.</p>\n<img src="img/ghost.svg" alt="A small white ghost, smiling shyly" width="120">\n\n<h2>Things that haunt me</h2>\n<ul>\n  <li>Thunderstorms at 3am</li>\n  <li>Old forums nobody posts on anymore</li>\n  <li>Moths</li>\n</ul>\n'),
+      starter: skeleton('<h1>The Hollow Moon</h1>\n<p>Welcome, traveller, to my little crypt on the web.</p>\n\n<h2>Things that haunt me</h2>\n<!-- Your code here: a list of at least three things -->\n\n'),
+      solution: skeleton('<h1>The Hollow Moon</h1>\n<p>Welcome, traveller, to my little crypt on the web.</p>\n\n<h2>Things that haunt me</h2>\n<ul>\n  <li>Thunderstorms at 3am</li>\n  <li>Old forums nobody posts on anymore</li>\n  <li>Moths</li>\n</ul>\n'),
       victory: 'The bones rattle and rearrange themselves into a tidy column. Wisp counts them twice, just to be sure.'
     },
 
     {
       id: 'crypt',
       act: 'bones',
+      requires: ['doorways', 'portrait', 'bones'],
       title: 'The Crypt\'s Floorplan',
       relic: { top: 'SEMANTIC', bottom: 'SPECTRE', bg: '#3a0c16', fg: '#f2c14e' },
       story: '<p>The pieces of your crypt are lying all over the floor: a name here, some doors there, a portrait leaning on a wall.</p>' +
@@ -975,15 +1044,15 @@
         'The order is header, nav, main, footer, all inside ' + c('<body>') + '.',
         'Fill in the empty ' + c('<title></title>') + ' up in the head too.'
       ],
-      starter: '<!DOCTYPE html>\n<html>\n<head>\n  <meta charset="utf-8">\n  <title></title>\n' + CLOAK + '</head>\n<body>\n\n' +
+      starter: indentBody('<!DOCTYPE html>\n<html>\n<head>\n  <meta charset="utf-8">\n  <title></title>\n' + CLOAK + '</head>\n<body>\n\n' +
         '<!-- Wrap these pieces in <header>, <nav>, <main> and <footer> -->\n\n' +
         '<h1>The Hollow Moon</h1>\n\n' +
         '<a href="index.html">Home</a>\n<a href="about.html">About</a>\n<a href="shrines.html">Shrines</a>\n\n' +
         '<p>Welcome, traveller, to my little crypt on the web.</p>\n' +
-        '<img src="img/ghost.svg" alt="A small white ghost, smiling shyly" width="120">\n\n' +
+        '<img src="img/gifs/skull-blue-eyes.gif" alt="A grinning skull whose blue eyes follow you around the room" width="90">\n\n' +
         '<h2>Things that haunt me</h2>\n<ul>\n  <li>Thunderstorms at 3am</li>\n  <li>Old forums nobody posts on anymore</li>\n  <li>Moths</li>\n</ul>\n\n' +
-        '<p>Made by hand, by candlelight.</p>\n\n</body>\n</html>\n',
-      solution: '<!DOCTYPE html>\n<html>\n<head>\n  <meta charset="utf-8">\n  <title>The Hollow Moon</title>\n' + CLOAK + '</head>\n<body>\n' + BODY5 + '\n</body>\n</html>\n',
+        '<p>Made by hand, by candlelight.</p>\n\n</body>\n</html>\n'),
+      solution: indentBody('<!DOCTYPE html>\n<html>\n<head>\n  <meta charset="utf-8">\n  <title>The Hollow Moon</title>\n' + CLOAK + '</head>\n<body>\n' + BODY5 + '\n</body>\n</html>\n'),
       victory: 'The stones lift themselves into walls, an arch, a little roof. It\'s a crypt now, a proper one. Act I is done, and Wisp does a slow, proud loop overhead.'
     },
 
@@ -992,6 +1061,7 @@
     {
       id: 'paint',
       act: 'skin',
+      requires: ['crypt'],
       title: 'Paint It Black',
       relic: { top: 'BEST VIEWED', bottom: 'IN THE DARK', bg: '#000000', fg: '#8fd16a' },
       story: '<p>Wisp tugs the ' + c('<link>') + ' line out of your head, and their borrowed stylesheet slides off the crypt like an old cloak. Underneath, it\'s… white. Blinding, office-paper white. Something in the shadows hisses.</p>' +
@@ -1045,14 +1115,14 @@
         'Two rules: one for ' + c('body') + ' (background-color and color), and one for ' + c('a') + ' (color).',
         'Forgot a semicolon or a curly bracket? CSS quietly ignores broken rules, so check each one.'
       ],
-      starter: page({ css: '    /* Write your CSS here */\n', body: BODY5 }),
-      solution: page({ css: CSS6, body: BODY5 }),
+      hollowMoon: true,
       victory: 'Night pours down the walls of the crypt like ink. The hissing stops. "Ahh," says Wisp. "Much better. You can see me properly now."'
     },
 
     {
       id: 'runes',
       act: 'skin',
+      requires: ['paint'],
       title: 'Runes & Glyphs',
       relic: { top: 'FONT', bottom: 'FIEND', bg: '#2a0a10', fg: '#ff9aa8' },
       story: '<p>Your name is on the stone, but it\'s written in the same plain letters as a tax form.</p>' +
@@ -1093,14 +1163,14 @@
         'The font\'s ' + c('<link>') + ' is already in the head. Use it with ' + c('font-family: "Pirata One", serif;') + '.',
         'Put all three declarations in the same ' + c('h1 { }') + ' rule.'
       ],
-      starter: page({ head: FONTS, css: css(R.body6, R.a, '\n    /* Now give your h1 some runes... */\n'), body: BODY5 }),
-      solution: page({ head: FONTS, css: CSS7, body: BODY5 }),
+      hollowMoon: true,
       victory: 'The letters of your name twist into sharp, glowing runes. A crow lands on the gravestone to read them. "Showing off now," Wisp says approvingly.'
     },
 
     {
       id: 'coffin',
       act: 'skin',
+      requires: ['paint'],
       title: 'The Coffin\'s Box',
       relic: { top: 'BOXED &', bottom: 'BURIED', bg: '#3b2414', fg: '#f2c14e' },
       story: '<p>Wisp raps on the lid of a coffin. It sounds hollow.</p>' +
@@ -1110,7 +1180,7 @@
         '<li><strong>padding</strong>: space inside the box, around the content</li>' +
         '<li><strong>border</strong>: the line around the box</li>' +
         '<li><strong>margin</strong>: space outside the box, pushing other things away</li></ol>' +
-        spell('main {\n  border: 3px double #b3142e;\n  padding: 20px;\n  max-width: 600px;\n  margin: 20px auto;\n}') +
+        spell('main {\n  border: 3px double #6e4f8a;\n  padding: 20px;\n  max-width: 600px;\n  margin: 20px auto;\n}') +
         '<ul><li>' + c('border') + ' takes a width, a style (' + c('solid') + ', ' + c('dashed') + ', ' + c('dotted') + ', ' + c('double') + ', ' + c('ridge') + '), and a colour.</li>' +
         '<li>' + c('max-width') + ' stops the box from getting wider than that.</li>' +
         '<li>' + c('margin: 20px auto') + ' means 20px above and below, and <em>automatic</em> left and right. Equal automatic space on both sides centres the box. This is the classic trick.</li></ul>' +
@@ -1124,7 +1194,7 @@
             var has = ['top', 'right', 'bottom', 'left'].some(function (side) {
               return t.css(m, 'border-' + side + '-style') !== 'none' && parseFloat(t.css(m, 'border-' + side + '-width')) > 0;
             });
-            return has || 'No border on main yet. Try border: 3px double crimson;';
+            return has || 'No border on main yet. Try border: 3px double #6e4f8a;';
           }
         },
         {
@@ -1152,14 +1222,14 @@
         'Write a ' + c('main { }') + ' rule. All three objectives go in it.',
         'The centring needs two things together: a ' + c('max-width') + ', and ' + c('auto') + ' left/right margins.'
       ],
-      starter: page({ head: FONTS, css: css(R.body, R.a, R.h1, '\n    /* Shape the coffin: style main */\n'), body: BODY5 }),
-      solution: page({ head: FONTS, css: CSS8, body: BODY5 }),
+      hollowMoon: true,
       victory: 'The content settles into a neat, bordered box, like a well-made coffin. "Snug," says Wisp. "The dead appreciate good joinery."'
     },
 
     {
       id: 'names',
       act: 'skin',
+      requires: ['paint'],
       title: 'Naming the Spirits',
       relic: { top: '.CURSED', bottom: '{ }', bg: '#4a0a18', fg: '#ffd0d8' },
       story: '<p>Strange things have been happening around your crypt, and you\'ve started writing them down as omens.</p>' +
@@ -1207,14 +1277,14 @@
         'Put ' + c('id="omen"') + ' on a different element, then write ' + c('#omen { background-color: ...; }') + '.',
         'Dot for classes, hash for ids. Forgetting the dot is the most common curse of all.'
       ],
-      starter: page({ head: FONTS, css: css(R.body, R.a, R.h1, R.main, '\n    /* Name and style the spirits here */\n'), body: siteBody({ omens: 'plain' }) }),
-      solution: page({ head: FONTS, css: CSS9, body: siteBody({ omens: 'marked' }) }),
+      hollowMoon: true,
       victory: 'The worst omens blush a guilty red. The hit counter, now properly labelled, stops going backwards. Mostly.'
     },
 
     {
       id: 'seance',
       act: 'skin',
+      requires: ['coffin', 'names'],
       title: 'The Sidebar Séance',
       relic: { top: 'FLEXBOX', bottom: 'FAMILIAR', bg: '#0f2a2a', fg: '#9ff0e0' },
       story: '<p>Wisp sets up a table, two chairs, and a candle.</p>' +
@@ -1273,14 +1343,14 @@
         'Find the ' + c('.container') + ' rule that\'s already in your CSS and add ' + c('display: flex;') + ' to it.',
         'Add ' + c('gap: 16px;') + ' to the same rule. Then add ' + c('width: 200px;') + ' to aside and ' + c('flex: 1;') + ' to main.'
       ],
-      starter: page({ head: FONTS, css: CSS10_START, body: BODY10 }),
-      solution: page({ head: FONTS, css: CSS10, body: BODY10 }),
+      hollowMoon: true,
       victory: 'The aside slides over and sits beside main. The candle between them flickers green. "Now it looks like a homepage," Wisp whispers. "A real one."'
     },
 
     {
       id: 'hover',
       act: 'skin',
+      requires: ['paint'],
       title: 'Things That Move When Watched',
       relic: { top: ':HOVER', bottom: 'HAUNTER', bg: '#1a1030', fg: '#f2c14e' },
       story: '<p>The crypt is handsome now, but very, very still.</p>' +
@@ -1329,9 +1399,8 @@
         'The cursor can go in your ' + c('a:hover') + ' rule. It only shows while you\'re over a link.',
         'The name after ' + c('@keyframes') + ' must exactly match the name in ' + c('animation:') + '.'
       ],
-      starter: page({ head: FONTS, css: css(R.body, R.a, R.h1, R.cursed, R.omen, R.navA, R.container, R.aside, R.mainFlex, '\n    /* Make things move when watched */\n'), body: BODY10 }),
-      solution: page({ head: FONTS, css: CSS11, body: BODY10 }),
-      victory: 'Your title begins to breathe, dimming and brightening like a candle in a draught. The links shiver when you pass. Act II is complete.'
+      hollowMoon: true,
+      victory: 'Your title begins to breathe, dimming and brightening like a candle in a draught. The links shiver when you pass.'
     },
 
     // ==================== ACT III: THE SPIRIT (JS / jQuery) ====================
@@ -1339,6 +1408,7 @@
     {
       id: 'incantation',
       act: 'spirit',
+      requires: ['names'],
       title: 'The First Incantation',
       relic: { top: 'CONSOLE', bottom: '.LOG("BOO")', bg: '#0a0a0a', fg: '#7dff7d' },
       story: '<p>The crypt is beautiful and completely still. Your status says "Nothing stirs..." and it\'s true.</p>' +
@@ -1374,14 +1444,14 @@
         'Copy the lesson\'s example and change the name. Then check the ghost console.',
         'Is there a red error? Look closely at quotes and brackets. Every ' + c('(') + ' needs a ' + c(')') + '.'
       ],
-      starter: page({ head: FONTS, css: CSS11, body: siteBody({ omens: 'marked', layout: true, script: '<script>\n  // Your first incantation goes here.\n\n</script>\n' }) }),
-      solution: page({ head: FONTS, css: CSS11, body: siteBody({ omens: 'marked', layout: true, script: SCRIPT12 }) }),
+      hollowMoon: true,
       victory: 'The status line flickers and changes. Somewhere deep in the crypt, a clock that\'s been stopped for twenty years starts ticking again.'
     },
 
     {
       id: 'summon',
       act: 'spirit',
+      requires: ['incantation'],
       title: 'Summoning jQuery',
       relic: { top: '$ ( )', bottom: 'SUMMONER', bg: '#0b2545', fg: '#bfe0ff' },
       story: '<p>Wisp pulls a dusty book from a shelf. On the cover is just a dollar sign.</p>' +
@@ -1434,15 +1504,14 @@
         'Inside your script: ' + c('$(function () {') + ' on one line, ' + c('});') + ' a few lines below, and your spells between.',
         '"$ is not defined" means jQuery hasn\'t loaded before your code ran. Check the order of the script tags.'
       ],
-      starter: page({ head: FONTS, css: CSS13, body: siteBody({ omens: 'marked', layout: true,
-        script: '<!-- Summon jQuery on the line below, BEFORE your own script -->\n\n<script>\n  // Wait for the page, then change #status and wake the h1.\n\n</script>\n' }) }),
-      solution: page({ head: FONTS, css: CSS13, body: siteBody({ omens: 'marked', layout: true, script: jq([JS.wake]) }) }),
+      hollowMoon: true,
       victory: 'The dollar sign on the book glows gold, and so does your title. "It answered you," Wisp breathes. "It doesn\'t answer everyone."'
     },
 
     {
       id: 'knock',
       act: 'spirit',
+      requires: ['summon'],
       title: 'Knock Three Times',
       relic: { top: 'KNOCK', bottom: 'KNOCK KNOCK', bg: '#2b1a0e', fg: '#ffcf8a' },
       story: '<p>Behind the crypt, set into the hillside, is a small wooden door with no handle.</p>' +
@@ -1492,17 +1561,17 @@
         'Then add 1 to ' + c('knocks') + ' inside the click function, and show it with ' + c('$("#count").text("Knocks: " + knocks);') + '.',
         'The ' + c('#secret { display: none; }') + ' rule goes in the CSS, where the comment says.'
       ],
-      starter: page({ head: FONTS, css: CSS14_START, body: siteBody({ omens: 'marked', layout: true, door: true, script: jq([JS.wake, JS.knockStart]) }) }),
-      solution: page({ head: FONTS, css: CSS14, body: siteBody({ omens: 'marked', layout: true, door: true, script: jq([JS.wake, JS.knock]) }) }),
+      hollowMoon: true,
       victory: 'On the third knock the little door swings inward, and candlelight spills out across the grass. Wisp zips inside before you can stop them.'
     },
 
     {
       id: 'skull',
       act: 'spirit',
+      requires: ['knock'],
       title: 'The Fortune-Telling Skull',
       relic: { top: 'MATH.RANDOM', bottom: 'ORACLE', bg: '#20103a', fg: '#e8c8ff' },
-      story: '<p>Down the candlelit stairs, on a velvet cushion, sits a skull with a very smug expression.</p>' +
+      story: '<p>Deep in the crypt, on a velvet cushion, sits a skull with a very smug expression.</p>' +
         '<p><em>"It tells fortunes,"</em> Wisp says. <em>"Or it would, if anyone gave it some. Random generators are a hobby-site classic: random quotes, random pets, random buttons. All you need is a list and a roll of the dice."</em></p>',
       lesson: '<p>An <strong>array</strong> is a list of values in square brackets, separated by commas:</p>' +
         spell('const fortunes = [\n  "Yes, but only at midnight.",\n  "The moths say no.",\n  "Ask again when the candle burns low."\n];') +
@@ -1545,74 +1614,87 @@
         'Then: ' + c('$("#ask").on("click", function () { ... });') + ' with the two random-picking lines inside.',
         'Getting "undefined"? Check the spelling of ' + c('fortunes') + '. It must match exactly, everywhere.'
       ],
-      starter: page({ head: FONTS, css: CSS14, body: siteBody({ omens: 'marked', layout: true, door: true, skull: true, script: jq([JS.wake, JS.knock, JS.skullStart]) }) }),
-      solution: page({ head: FONTS, css: CSS14, body: siteBody({ omens: 'marked', layout: true, door: true, skull: true, script: jq([JS.wake, JS.knock, JS.skull]) }) }),
+      hollowMoon: true,
       victory: 'The skull clears its throat (somehow) and announces: "You will build many websites." Wisp claps, which is mostly just flickering.'
     },
 
     {
-      id: 'candle',
+      id: 'counter',
       act: 'spirit',
-      title: 'The Eternal Candle',
-      relic: { top: 'LOCAL', bottom: 'STORAGE LICH', bg: '#efe3c8', fg: '#3a0c16' },
-      story: '<p>At the bottom of the stairs is an unlit candle and a note: <em>"For visitors who are afraid of the dark."</em></p>' +
-        '<p><em>"A light mode,"</em> Wisp says. <em>"Very considerate. But it should remember. If someone lights it, it should still be lit when they come back tomorrow. Pages forget everything when they close, unless you write it down."</em></p>',
-      lesson: '<p>' + c('.toggleClass()') + ' adds a class if it\'s missing and removes it if it\'s there. Your CSS already has a ' + c('body.lit') + ' rule that turns everything parchment-coloured.</p>' +
-        spell('$("#candle").on("click", function () {\n  $("body").toggleClass("lit");\n});') +
-        '<p>To remember things, use <strong>localStorage</strong>, a little notebook the browser keeps for your site. It stores <em>strings</em> under a name you choose:</p>' +
-        spell('localStorage.setItem("candle", "lit");      // write it down\nlocalStorage.getItem("candle");              // read it back: "lit"') +
-        '<p>Put them together: when the page loads, check the notebook. When the candle is clicked, update it.</p>' +
-        spell('if (localStorage.getItem("candle") === "lit") {\n  $("body").addClass("lit");\n}\n\n$("#candle").on("click", function () {\n  $("body").toggleClass("lit");\n\n  if ($("body").hasClass("lit")) {\n    localStorage.setItem("candle", "lit");\n  } else {\n    localStorage.setItem("candle", "out");\n  }\n});') +
-        '<p>' + c('.hasClass("lit")') + ' asks "does it have this class?", and ' + c('else') + ' runs when the ' + c('if') + ' is false.</p>' +
-        '<p class="aside-note">In this game each page gets its own pretend notebook, so you can\'t accidentally erase your progress. On your real site, localStorage is shared by every page on your site, and stays on that visitor\'s computer only.</p>',
+      requires: ['knock'],
+      title: 'The Restless Hit Counter',
+      relic: { top: 'LOCAL', bottom: 'STORAGE LICH', bg: '#000000', fg: '#8fd16a' },
+      story: '<p>Nailed to the crypt wall is an old hit counter. Its digits are spinning slowly backwards.</p>' +
+        '<p><em>"Every homepage had one,"</em> Wisp says. <em>"Little green numbers at the bottom: you are visitor 000666. But a page forgets everything when it closes. To count visits, it has to write them down somewhere."</em></p>',
+      lesson: '<p><strong>localStorage</strong> is a little notebook the browser keeps for your site. You write things in it under a name you choose, and they\'re still there when the visitor comes back tomorrow:</p>' +
+        spell('localStorage.setItem("visits", 3);     // write it down\nlocalStorage.getItem("visits");        // read it back: "3"\nlocalStorage.removeItem("visits");     // rub it out') +
+        '<p>Two catches:</p>' +
+        '<ul><li>It only stores <em>text</em>. You put in ' + c('3') + ' and get back ' + c('"3"') + ', and ' + c('"3" + 1') + ' is ' + c('"31"') + ', not 4! Turn it back into a number with ' + c('Number()') + '.</li>' +
+        '<li>On the very first visit there\'s nothing written yet, so ' + c('getItem') + ' gives you ' + c('null') + '. Luckily, ' + c('Number(null)') + ' is ' + c('0') + '.</li></ul>' +
+        spell('let visits = Number(localStorage.getItem("visits"));\nvisits = visits + 1;\nlocalStorage.setItem("visits", visits);\n$("#visits").text(visits);') +
+        '<p>That runs every time the page loads: read, add one, write it back, show it. Press <strong>&#8635; revisit</strong> above the mirror to come back to your page and watch it count. (Editing your code makes a brand-new page, so the count starts over.)</p>' +
+        '<p class="aside-note">localStorage lives in each visitor\'s own browser, so this counts <em>your</em> visits, not everybody\'s. Old sites used free counter services, which kept one shared number on a server. (In this game each page also gets its own pretend notebook, so you can\'t accidentally erase your progress.)</p>',
       objectives: [
         {
-          text: 'Clicking ' + c('#candle') + ' toggles the class ' + c('lit') + ' on the body',
+          text: 'The first visit shows ' + c('1') + ' in ' + c('#visits'),
           check: async function (t) {
             t.resetStorage();
             await t.reload();
-            if (!t.q('#candle')) return 'Keep the #candle button in your HTML.';
-            var body = t.doc.body;
-            if (body.classList.contains('lit')) return 'The candle is lit before anyone touched it. Start with it out.';
-            await t.click('#candle');
-            if (!body.classList.contains('lit')) return 'Clicking the candle didn\'t add the class "lit" to the body.';
-            await t.click('#candle');
-            return !body.classList.contains('lit') || 'The second click should blow it out again. Use .toggleClass("lit").';
+            if (!t.q('#visits')) return 'Keep the <span id="visits"> in your HTML.';
+            var shown = t.text('#visits');
+            if (shown === '1') return true;
+            if (shown === '0') return 'Still 0. When the page loads, read the count, add 1 and show it with $("#visits").text(...).';
+            if (shown === 'NaN') return 'NaN means "not a number". Read the count with Number(localStorage.getItem("visits")), so a missing count becomes 0.';
+            return 'On a first visit #visits should say 1, but it says "' + shown + '".';
           }
         },
         {
-          text: 'The candle remembers: still lit after the page reloads (and still out, if blown out)',
+          text: 'It remembers: the third visit shows ' + c('3'),
           check: async function (t) {
             t.resetStorage();
             await t.reload();
-            await t.click('#candle');
             await t.reload();
-            if (!t.doc.body.classList.contains('lit')) return 'You lit the candle, but after a reload it\'s out again. Save it with localStorage.setItem, and check getItem when the page loads.';
-            await t.click('#candle');
             await t.reload();
-            return !t.doc.body.classList.contains('lit') || 'You blew it out, but after a reload it\'s lit again. Save "out" too.';
+            var shown = t.text('#visits');
+            if (shown === '3') return true;
+            if (shown === '111' || shown === '11') return 'It says "' + shown + '": the 1s were glued together like text. Wrap getItem in Number(...) before adding.';
+            if (shown === '1') return 'Every visit says 1, so nothing is written down. Save the new count with localStorage.setItem("visits", visits).';
+            return 'After three visits #visits should say 3, but it says "' + shown + '".';
+          }
+        },
+        {
+          text: 'Clicking ' + c('#forget') + ' wipes the count, so the next visit is ' + c('1') + ' again',
+          check: async function (t) {
+            t.resetStorage();
+            await t.reload();
+            await t.reload();
+            if (!t.q('#forget')) return 'Keep the #forget button in your HTML.';
+            await t.click('#forget');
+            await t.reload();
+            var shown = t.text('#visits');
+            return shown === '1' || 'After forgetting, the next visit should start again at 1, but it says "' + shown + '". Use localStorage.removeItem("visits") in the click handler.';
           }
         }
       ],
       hints: [
-        'Get the toggle working first (just ' + c('.toggleClass("lit")') + ' in a click handler), then add the remembering.',
-        'Write it down inside the click handler, after toggling. Read it back outside the click handler, so it runs when the page loads.',
-        'localStorage only stores strings, so compare with ' + c('=== "lit"') + ' including the quotes.'
+        'Start with just the counting: read, add one, write, show. The forget button can wait.',
+        'Copy the four lines from the lesson. They go inside ' + c('$(function () { ... })') + ', not inside a click handler, so they run on every visit.',
+        'For the button: ' + c('$("#forget").on("click", function () { localStorage.removeItem("visits"); });') + '. Use the same name as in setItem.'
       ],
-      starter: page({ head: FONTS, css: CSS16, body: siteBody({ omens: 'marked', layout: true, door: true, skull: true, candle: true, script: jq([JS.wake, JS.knock, JS.skull, JS.candleStart]) }) }),
-      solution: FINAL,
-      victory: 'The candle catches, and the whole crypt goes warm and golden. You leave and come back, and it\'s still burning. Wisp looks at it for a long time.'
+      hollowMoon: true,
+      victory: 'The digits shudder, stop, and click forwards: 1. You leave and come back: 2. "It remembers you," Wisp says, and sounds a little jealous.'
     },
 
     {
       id: 'raise',
       act: 'spirit',
+      requires: ['runes', 'seance', 'hover', 'knock', 'skull', 'counter'],
       title: 'Raise Your Homepage',
       relic: { top: 'WEBMASTER', bottom: 'OF THE DEAD', bg: '#b3142e', fg: '#fff2d0' },
       story: '<p>You\'ve built The Hollow Moon stone by stone. But it\'s Wisp\'s idea of a homepage, and you need your own.</p>' +
         '<p><em>"Make it yours,"</em> they say quietly. <em>"New name, new colours, your own words. Then take it out of the graveyard and put it on the real web, where people can find it. That\'s what I never did. My site\'s just a stone now."</em></p>',
       lesson: '<p>This chamber has no new spells, just everything you\'ve learned. Change whatever you like. Some ideas:</p>' +
-        '<ul><li>Swap ' + c('img/ghost.svg') + ' for ' + c('img/moon.svg') + ', ' + c('img/bat.svg') + ' or ' + c('img/candle.svg') + '.</li>' +
+        '<ul><li>Swap the skull portrait for another gif: ' + c('img/gifs/skull-jewelled.gif') + ', ' + c('img/gifs/ghost-small.gif') + ', ' + c('img/gifs/tombstone-rip.gif') + ' or ' + c('img/gifs/coffin-purple.gif') + '.</li>' +
         '<li>Rewrite the status, the things that haunt you, the omens, the fortunes.</li>' +
         '<li>Pick a new palette. Try a site like <em>coolors.co</em>, or just pick moods: bruise purple, swamp green, old blood.</li>' +
         '<li>Add sections: a "currently" list, a shrine to something you love, a links page to your favourite sites.</li></ul>' +
@@ -1620,7 +1702,7 @@
         '<ol><li>Press <strong>Download .html</strong> above the grimoire. Your page is saved as ' + c('index.html') + '.</li>' +
         '<li>Make a free account at <strong>neocities.org</strong>.</li>' +
         '<li>On your dashboard, upload ' + c('index.html') + ', replacing the one Neocities made for you.</li>' +
-        '<li>Make a folder called ' + c('img') + ' and upload any pictures you used. (You can download them from this game\'s ' + c('img/') + ' folder, or better, draw your own.)</li>' +
+        '<li>Make a folder called ' + c('img') + ' (with ' + c('gifs') + ' inside it, if you used the gifs) and upload any pictures you used. (You can download them from this game\'s ' + c('img/') + ' folder, or better, draw your own.)</li>' +
         '<li>Visit your site. Then go and sign someone else\'s guestbook.</li></ol>',
       objectives: [
         {
@@ -1667,7 +1749,7 @@
       hints: [
         'The name appears twice: in ' + c('<title>') + ' near the top, and in the ' + c('<h1>') + '.',
         'The background colour is in the first ' + c('body { }') + ' rule. Keep it readable against your text colour.',
-        'When the candle is lit, ' + c('body.lit') + ' takes over, so restyle that too if you like.'
+        'The hit counter has its own ' + c('#visits') + ' rule, so restyle that too if you like.'
       ],
       starter: FINAL,
       solution: FINAL
@@ -1683,10 +1765,11 @@
     {
       id: 'gallery',
       act: 'arts',
+      requires: ['hover'],
       title: 'The Gallery of the Departed',
       relic: { top: 'GRAYSCALE', bottom: 'GHOUL', bg: '#2b2b2b', fg: '#d9d9d9' },
-      story: '<p>You thought you were done. Wisp\'s light dims to an uneasy purple.</p>' +
-        '<p><em>"There\'s a door under the crypt I never told you about. The arts down there are… less beginner-friendly. First room: the gallery. The portraits should look properly <strong>dead</strong>, faded and grey, and come back to life when someone looks at them. And they need to hang in rows, not a heap."</em></p>',
+      story: '<p>Wisp\'s light dims to an uneasy purple.</p>' +
+        '<p><em>"There\'s a door under the crypt I never told you about. The arts down there are… less beginner-friendly. Take the gallery. The portraits should look properly <strong>dead</strong>, faded and grey, and come back to life when someone looks at them. And they need to hang in rows, not a heap."</em></p>',
       lesson: '<h3>CSS filters</h3>' +
         '<p>' + c('filter') + ' runs a picture (or any element) through effects, like a photo app. List several and they apply in order:</p>' +
         spell('img {\n  filter: grayscale(100%) sepia(60%) brightness(0.8);\n}') +
@@ -1768,9 +1851,10 @@
     {
       id: 'wallpaper',
       act: 'arts',
+      requires: ['paint'],
       title: 'Wallpaper of the Crypt',
       relic: { top: 'TILED', bottom: 'TOMB', bg: '#2a2133', fg: '#c9b8e8' },
-      story: '<p>The next room is bare: no texture, no depth, just flat dark nothing.</p>' +
+      story: '<p>This room is bare: no texture, no depth, just flat dark nothing.</p>' +
         '<p><em>"In my day,"</em> Wisp says, <em>"every page had wallpaper. Tiled bricks, starfields, animated flames, all of it. The trick to doing it <strong>well</strong> is layers: the pattern underneath, a gradient over it so the text stays readable, and maybe a cobweb in the corner. The good ones felt like rooms."</em></p>',
       lesson: '<h3>Background images</h3>' +
         spell('body {\n  background-image: url(img/tile-bricks.svg);\n  background-repeat: repeat;         /* tile it (the default) */\n  background-attachment: fixed;      /* stays put when you scroll */\n}') +
@@ -1855,6 +1939,7 @@
     {
       id: 'sigils',
       act: 'arts',
+      requires: ['hover', 'names'],
       title: 'Cursors & Sigils',
       relic: { top: 'CURSOR', bottom: 'CURSED', bg: '#12081c', fg: '#c9f5b0' },
       story: '<p>On the wall of this room is a row of strange symbols. As you reach for one, your hand changes shape.</p>' +
@@ -1935,6 +2020,7 @@
     {
       id: 'bells',
       act: 'arts',
+      requires: ['knock'],
       title: 'The Bell Tower',
       relic: { top: 'NO', bottom: 'AUTOPLAY', bg: '#3a0c16', fg: '#ffcf8a' },
       story: '<p>A narrow stair winds up to a bell tower. A rope hangs from the dark.</p>' +
@@ -2027,6 +2113,7 @@
     {
       id: 'witching',
       act: 'arts',
+      requires: ['gallery', 'wallpaper', 'sigils', 'bells'],
       title: 'The Witching Hour',
       relic: { top: 'WITCHING', bottom: 'HOUR 00:00', bg: '#05030a', fg: '#e0435c' },
       story: '<p>Midnight. At the bottom of everything, an altar with a skull on it, and one button.</p>' +
@@ -2101,4 +2188,22 @@
       victory: 'Thunder cracks. The idol\'s glow turns blood-red and inside-out, the drone rises from the floor, your cursor drips. Then you end it, and the room exhales. Wisp is quiet for a long moment. "You know more than I ever did," they say. "Go haunt the web."'
     }
   ];
+
+  // The Hollow Moon chambers: build each starter from everything the chamber builds on,
+  // directly or not, and its solution from that plus its own piece.
+  var byId = {};
+  window.WOW_LEVELS.forEach(function (level) { byId[level.id] = level; });
+  function buildsOn(level, has) {
+    (level.requires || []).forEach(function (id) {
+      if (!has[id]) { has[id] = true; buildsOn(byId[id], has); }
+    });
+    return has;
+  }
+  window.WOW_LEVELS.forEach(function (level) {
+    if (!level.hollowMoon) return;
+    var has = buildsOn(level, {});
+    level.starter = hollowMoon(level.id, has);
+    has[level.id] = true;
+    level.solution = hollowMoon(level.id, has);
+  });
 })();

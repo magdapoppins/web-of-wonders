@@ -9,8 +9,8 @@ $(function () {
 
   // Which chamber? play.html?chamber=gravestone
   var wanted = new URLSearchParams(location.search).get('chamber');
-  var index = Math.max(0, levels.findIndex(function (l) { return l.id === wanted; }));
-  var level = levels[index];
+  var level = WOW.byId(WOW.renamed[wanted] || wanted) || levels[0];
+  var index = levels.indexOf(level);
   var act = WOW.act(level.act);
   var next = levels[index + 1];
   var prev = levels[index - 1];
@@ -50,9 +50,15 @@ $(function () {
 
   $('#prev-link').toggle(!!prev).attr('href', prev ? 'play.html?chamber=' + prev.id : '#');
   $('#next-link').toggle(!!next).attr('href', next ? 'play.html?chamber=' + next.id : '#');
+  if (next && !WOW.unlocked(p, index + 1)) $('#next-link').html('next chamber (sealed) &rarr;');
 
   if (!WOW.unlocked(p, index)) {
-    $('#sealed-link').text(prev.title).attr('href', 'play.html?chamber=' + prev.id);
+    // "Finish A, B and C first", each one a link.
+    var $needs = $('#sealed-needs').empty();
+    WOW.needs(p, level).forEach(function (l, i, all) {
+      if (i > 0) $needs.append(i === all.length - 1 ? ' and ' : ', ');
+      $('<a>').text(l.title).attr('href', 'play.html?chamber=' + l.id).appendTo($needs);
+    });
     $('#sealed').prop('hidden', false);
     return;
   }
@@ -188,10 +194,15 @@ $(function () {
     log(d.kind, d.text);
   });
 
-  function renderPreview() {
+  // Every edit makes a brand-new page, so the mirror starts with an empty localStorage.
+  // "Revisit" reloads the same page with its localStorage kept, like coming back tomorrow.
+  function renderPreview(revisit) {
+    if (revisit !== true) WOW.stores.preview = {};
     $('#console').empty();
     WOW.render(preview, $code.val(), 'preview');
   }
+
+  $('#revisit-btn').on('click', function () { renderPreview(true); });
 
   // ---------------------------------------------------------------------------
   // Casting: running the checks
@@ -254,9 +265,10 @@ $(function () {
     $('#victory-title').text(first ? 'The spell holds!' : 'The spell still holds.');
     $('#victory-text').text(level.victory);
     $('#victory-relic').empty().append(WOW.relic(level));
-    if (next) {
-      $('#victory-next').attr('href', 'play.html?chamber=' + next.id).html('Onward to <em></em> &rarr;')
-        .find('em').text(next.title);
+    var onward = WOW.nextOpen(p, index);
+    if (onward) {
+      $('#victory-next').attr('href', 'play.html?chamber=' + onward.id).html('Onward to <em></em> &rarr;')
+        .find('em').text(onward.title);
     } else {
       $('#victory-next').attr('href', 'index.html').text('Return to the graveyard, webmaster');
     }
