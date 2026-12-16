@@ -9,8 +9,8 @@ $(function () {
 
   // Which chamber? play.html?chamber=gravestone
   var wanted = new URLSearchParams(location.search).get('chamber');
-  var index = Math.max(0, levels.findIndex(function (l) { return l.id === wanted; }));
-  var level = levels[index];
+  var level = WOW.byId(WOW.renamed[wanted] || wanted) || levels[0];
+  var index = levels.indexOf(level);
   var act = WOW.act(level.act);
   var next = levels[index + 1];
   var prev = levels[index - 1];
@@ -50,6 +50,7 @@ $(function () {
 
   $('#prev-link').toggle(!!prev).attr('href', prev ? 'play.html?chamber=' + prev.id : '#');
   $('#next-link').toggle(!!next).attr('href', next ? 'play.html?chamber=' + next.id : '#');
+  if (next && !WOW.unlocked(p, index + 1)) $('#next-link').html('next chamber (sealed) &rarr;');
 
   if (!WOW.unlocked(p, index)) {
     // "Finish A, B and C first", each one a link.
@@ -193,10 +194,15 @@ $(function () {
     log(d.kind, d.text);
   });
 
-  function renderPreview() {
+  // Every edit makes a brand-new page, so the mirror starts with an empty localStorage.
+  // "Revisit" reloads the same page with its localStorage kept, like coming back tomorrow.
+  function renderPreview(revisit) {
+    if (revisit !== true) WOW.stores.preview = {};
     $('#console').empty();
     WOW.render(preview, $code.val(), 'preview');
   }
+
+  $('#revisit-btn').on('click', function () { renderPreview(true); });
 
   // ---------------------------------------------------------------------------
   // Casting: running the checks

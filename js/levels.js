@@ -16,6 +16,8 @@
      hints       revealed one at a time
      starter     the code the grimoire starts with
      solution    one working answer (test.html checks that it passes)
+     hollowMoon  true for chambers that build The Hollow Moon: their starter and solution
+                 are made by hollowMoon() from the chambers they build on, instead
      victory     what Wisp says when you win
 */
 (function () {
@@ -129,6 +131,7 @@
     }
 `,
     nav: `
+    /* Wisp hung your nav links in a proper bar */
     header {
       text-align: center;
       margin-bottom: 12px;
@@ -231,19 +234,6 @@
     }
 `
   };
-
-  var CSS6 = css(R.body6, R.a);
-  var CSS7 = css(R.body, R.a, R.h1);
-  var CSS8 = css(R.body, R.a, R.h1, R.main);
-  var CSS9 = css(R.body, R.a, R.h1, R.main, R.cursed, R.omen, R.navA);
-  var CSS10_START = css(R.body, R.a, R.h1, R.cursed, R.omen, R.nav, R.containerStart, R.asideStart, R.mainBox);
-  var CSS10 = css(R.body, R.a, R.h1, R.cursed, R.omen, R.nav, R.container, R.aside, R.mainFlex);
-  var CSS11 = css(R.body, R.a, R.h1, R.cursed, R.omen, R.nav, R.container, R.aside, R.mainFlex, R.hover, R.flicker);
-  var CSS13 = css(R.body, R.a, R.h1, R.cursed, R.omen, R.nav, R.container, R.aside, R.mainFlex, R.hover, R.flicker, R.awake);
-  var CSS14_START = css(R.body, R.a, R.h1, R.cursed, R.omen, R.nav, R.container, R.aside, R.mainFlex, R.hover, R.flicker, R.awake,
-    '\n    /* Hide #secret until it has been earned */\n');
-  var CSS14 = css(R.body, R.a, R.h1, R.cursed, R.omen, R.nav, R.container, R.aside, R.mainFlex, R.hover, R.flicker, R.awake, R.secret);
-  var CSS16 = css(R.body, R.a, R.h1, R.cursed, R.omen, R.nav, R.container, R.aside, R.mainFlex, R.hover, R.flicker, R.awake, R.secret, R.counter);
 
   function siteBody(o) {
     o = o || {};
@@ -365,18 +355,69 @@
   };
 
   var BODY5 = siteBody();
-  var BODY10 = siteBody({ omens: 'marked', layout: true });
   var SCRIPT12 = '<script>\n' +
     '  const keeper = "Morrow";\n' +
     '  console.log("The crypt awakens for " + keeper);\n' +
     '  document.querySelector("#status").textContent = keeper + " is awake.";\n' +
     '</script>\n';
-  var FINAL = page({
-    head: FONTS,
-    css: CSS16,
-    body: siteBody({ omens: 'marked', layout: true, door: true, skull: true, counter: true,
-      script: jq([JS.wake, JS.knock, JS.skull, JS.counter]) })
-  });
+  var INCANTATION_START = '<script>\n  // Your first incantation goes here.\n\n</script>\n';
+  var SUMMON_START = '<!-- Summon jQuery on the line below, BEFORE your own script -->\n\n' +
+    '<script>\n  // Wait for the page, then change #status and wake the h1.\n\n</script>\n';
+
+  // Acts II and III build The Hollow Moon piece by piece. Players choose their own path,
+  // so a chamber's starter holds only the pieces its prerequisites taught (never the
+  // answer to a chamber they may not have done), and its solution adds its own piece.
+  //   here: the chamber being built, which gets placeholders for its own piece
+  //   has:  the chambers whose pieces are finished, as { id: true }
+  function hollowMoon(here, has) {
+    // A chamber's piece: the answer once it's done, a placeholder in its own chamber.
+    function own(id, answer, placeholder) {
+      if (has[id]) return answer;
+      return here === id ? placeholder : [];
+    }
+    var sidebar = has.seance || here === 'seance';
+    var styles = [].concat(
+      // (the body font waits until after Runes, or its h1 would inherit a new font for free)
+      own('paint', [here === 'paint' || here === 'runes' ? R.body6 : R.body, R.a], '    /* Write your CSS here */\n'),
+      own('runes', R.h1, '\n    /* Now give your h1 some runes... */\n'),
+      sidebar ? [] : own('coffin', R.main, '\n    /* Shape the coffin: style main */\n'),
+      own('names', [R.cursed, R.omen, here === 'names' ? R.navA : R.nav], '\n    /* Name and style the spirits here */\n'),
+      own('seance', [R.container, R.aside, R.mainFlex], [R.containerStart, R.asideStart, R.mainBox]),
+      own('hover', [R.hover, R.flicker], '\n    /* Make things move when watched */\n'),
+      has.summon || here === 'summon' ? R.awake : [],
+      own('knock', R.secret, '\n    /* Hide #secret until it has been earned */\n'),
+      has.counter || here === 'counter' ? R.counter : []
+    );
+
+    var script = null;
+    if (has.summon) {
+      script = jq([].concat(JS.wake,
+        own('knock', JS.knock, JS.knockStart),
+        own('skull', JS.skull, JS.skullStart),
+        own('counter', JS.counter, JS.counterStart)));
+    } else if (here === 'summon') {
+      script = SUMMON_START;
+    } else if (here === 'incantation') {
+      script = has.incantation ? SCRIPT12 : INCANTATION_START;
+    }
+
+    return page({
+      head: here === 'paint' ? '' : FONTS,
+      css: css.apply(null, styles),
+      body: siteBody({
+        omens: has.names ? 'marked' : here === 'names' ? 'plain' : null,
+        layout: sidebar || has.incantation || here === 'incantation',   // the spirits need #status
+        door: has.knock || here === 'knock',
+        skull: has.skull || here === 'skull',
+        counter: has.counter || here === 'counter',
+        script: script
+      })
+    });
+  }
+
+  // The whole site, as Raise Your Homepage starts it.
+  var FINAL = hollowMoon('raise', { paint: true, runes: true, coffin: true, names: true, seance: true, hover: true,
+    incantation: true, summon: true, knock: true, skull: true, counter: true });
 
   // ---------------------------------------------------------------------------
   // Act IV pages: new rooms for the site, each with its own small page.
@@ -931,8 +972,8 @@
         'Write ' + c('<ul>') + ' on one line and ' + c('</ul>') + ' a few lines below it. The items go in between.',
         'Each item is ' + c('<li>something</li>') + '.'
       ],
-      starter: skeleton('<h1>The Hollow Moon</h1>\n<p>Welcome, traveller, to my little crypt on the web.</p>\n<img src="img/gifs/skull-blue-eyes.gif" alt="A grinning skull whose blue eyes follow you around the room" width="90">\n\n<h2>Things that haunt me</h2>\n<!-- Your code here: a list of at least three things -->\n\n'),
-      solution: skeleton('<h1>The Hollow Moon</h1>\n<p>Welcome, traveller, to my little crypt on the web.</p>\n<img src="img/gifs/skull-blue-eyes.gif" alt="A grinning skull whose blue eyes follow you around the room" width="90">\n\n<h2>Things that haunt me</h2>\n<ul>\n  <li>Thunderstorms at 3am</li>\n  <li>Old forums nobody posts on anymore</li>\n  <li>Moths</li>\n</ul>\n'),
+      starter: skeleton('<h1>The Hollow Moon</h1>\n<p>Welcome, traveller, to my little crypt on the web.</p>\n\n<h2>Things that haunt me</h2>\n<!-- Your code here: a list of at least three things -->\n\n'),
+      solution: skeleton('<h1>The Hollow Moon</h1>\n<p>Welcome, traveller, to my little crypt on the web.</p>\n\n<h2>Things that haunt me</h2>\n<ul>\n  <li>Thunderstorms at 3am</li>\n  <li>Old forums nobody posts on anymore</li>\n  <li>Moths</li>\n</ul>\n'),
       victory: 'The bones rattle and rearrange themselves into a tidy column. Wisp counts them twice, just to be sure.'
     },
 
@@ -1074,8 +1115,7 @@
         'Two rules: one for ' + c('body') + ' (background-color and color), and one for ' + c('a') + ' (color).',
         'Forgot a semicolon or a curly bracket? CSS quietly ignores broken rules, so check each one.'
       ],
-      starter: page({ css: '    /* Write your CSS here */\n', body: BODY5 }),
-      solution: page({ css: CSS6, body: BODY5 }),
+      hollowMoon: true,
       victory: 'Night pours down the walls of the crypt like ink. The hissing stops. "Ahh," says Wisp. "Much better. You can see me properly now."'
     },
 
@@ -1123,8 +1163,7 @@
         'The font\'s ' + c('<link>') + ' is already in the head. Use it with ' + c('font-family: "Pirata One", serif;') + '.',
         'Put all three declarations in the same ' + c('h1 { }') + ' rule.'
       ],
-      starter: page({ head: FONTS, css: css(R.body6, R.a, '\n    /* Now give your h1 some runes... */\n'), body: BODY5 }),
-      solution: page({ head: FONTS, css: CSS7, body: BODY5 }),
+      hollowMoon: true,
       victory: 'The letters of your name twist into sharp, glowing runes. A crow lands on the gravestone to read them. "Showing off now," Wisp says approvingly.'
     },
 
@@ -1183,8 +1222,7 @@
         'Write a ' + c('main { }') + ' rule. All three objectives go in it.',
         'The centring needs two things together: a ' + c('max-width') + ', and ' + c('auto') + ' left/right margins.'
       ],
-      starter: page({ head: FONTS, css: css(R.body, R.a, R.h1, '\n    /* Shape the coffin: style main */\n'), body: BODY5 }),
-      solution: page({ head: FONTS, css: CSS8, body: BODY5 }),
+      hollowMoon: true,
       victory: 'The content settles into a neat, bordered box, like a well-made coffin. "Snug," says Wisp. "The dead appreciate good joinery."'
     },
 
@@ -1239,8 +1277,7 @@
         'Put ' + c('id="omen"') + ' on a different element, then write ' + c('#omen { background-color: ...; }') + '.',
         'Dot for classes, hash for ids. Forgetting the dot is the most common curse of all.'
       ],
-      starter: page({ head: FONTS, css: css(R.body, R.a, R.h1, R.main, '\n    /* Name and style the spirits here */\n'), body: siteBody({ omens: 'plain' }) }),
-      solution: page({ head: FONTS, css: CSS9, body: siteBody({ omens: 'marked' }) }),
+      hollowMoon: true,
       victory: 'The worst omens blush a guilty red. The hit counter, now properly labelled, stops going backwards. Mostly.'
     },
 
@@ -1250,7 +1287,7 @@
       requires: ['coffin', 'names'],
       title: 'The Sidebar Séance',
       relic: { top: 'FLEXBOX', bottom: 'FAMILIAR', bg: '#0f2a2a', fg: '#9ff0e0' },
-      story: '<p>Wisp sets up a table, two chairs, and a candle. While you weren\'t looking, they also hung your nav links in a proper bar and centred the header. Find the new ' + c('nav') + ' rule in the CSS.</p>' +
+      story: '<p>Wisp sets up a table, two chairs, and a candle.</p>' +
         '<p><em>"Every real homepage has a sidebar,"</em> they say. <em>"Status, mood, what you\'re listening to, little buttons. It sits beside the main bit, like two spirits at a séance. We just need them to stop sitting on top of each other."</em></p>',
       lesson: '<p>By default, block elements stack downwards. To set them <strong>side by side</strong>, put them in a container and make the container a <strong>flexbox</strong>:</p>' +
         spell('<div class="container">\n  <aside>...</aside>\n  <main>...</main>\n</div>') +
@@ -1306,8 +1343,7 @@
         'Find the ' + c('.container') + ' rule that\'s already in your CSS and add ' + c('display: flex;') + ' to it.',
         'Add ' + c('gap: 16px;') + ' to the same rule. Then add ' + c('width: 200px;') + ' to aside and ' + c('flex: 1;') + ' to main.'
       ],
-      starter: page({ head: FONTS, css: CSS10_START, body: BODY10 }),
-      solution: page({ head: FONTS, css: CSS10, body: BODY10 }),
+      hollowMoon: true,
       victory: 'The aside slides over and sits beside main. The candle between them flickers green. "Now it looks like a homepage," Wisp whispers. "A real one."'
     },
 
@@ -1363,9 +1399,8 @@
         'The cursor can go in your ' + c('a:hover') + ' rule. It only shows while you\'re over a link.',
         'The name after ' + c('@keyframes') + ' must exactly match the name in ' + c('animation:') + '.'
       ],
-      starter: page({ head: FONTS, css: css(R.body, R.a, R.h1, R.cursed, R.omen, R.nav, R.container, R.aside, R.mainFlex, '\n    /* Make things move when watched */\n'), body: BODY10 }),
-      solution: page({ head: FONTS, css: CSS11, body: BODY10 }),
-      victory: 'Your title begins to breathe, dimming and brightening like a candle in a draught. The links shiver when you pass. Act II is complete.'
+      hollowMoon: true,
+      victory: 'Your title begins to breathe, dimming and brightening like a candle in a draught. The links shiver when you pass.'
     },
 
     // ==================== ACT III: THE SPIRIT (JS / jQuery) ====================
@@ -1409,8 +1444,7 @@
         'Copy the lesson\'s example and change the name. Then check the ghost console.',
         'Is there a red error? Look closely at quotes and brackets. Every ' + c('(') + ' needs a ' + c(')') + '.'
       ],
-      starter: page({ head: FONTS, css: CSS11, body: siteBody({ omens: 'marked', layout: true, script: '<script>\n  // Your first incantation goes here.\n\n</script>\n' }) }),
-      solution: page({ head: FONTS, css: CSS11, body: siteBody({ omens: 'marked', layout: true, script: SCRIPT12 }) }),
+      hollowMoon: true,
       victory: 'The status line flickers and changes. Somewhere deep in the crypt, a clock that\'s been stopped for twenty years starts ticking again.'
     },
 
@@ -1470,9 +1504,7 @@
         'Inside your script: ' + c('$(function () {') + ' on one line, ' + c('});') + ' a few lines below, and your spells between.',
         '"$ is not defined" means jQuery hasn\'t loaded before your code ran. Check the order of the script tags.'
       ],
-      starter: page({ head: FONTS, css: CSS13, body: siteBody({ omens: 'marked', layout: true,
-        script: '<!-- Summon jQuery on the line below, BEFORE your own script -->\n\n<script>\n  // Wait for the page, then change #status and wake the h1.\n\n</script>\n' }) }),
-      solution: page({ head: FONTS, css: CSS13, body: siteBody({ omens: 'marked', layout: true, script: jq([JS.wake]) }) }),
+      hollowMoon: true,
       victory: 'The dollar sign on the book glows gold, and so does your title. "It answered you," Wisp breathes. "It doesn\'t answer everyone."'
     },
 
@@ -1529,15 +1561,14 @@
         'Then add 1 to ' + c('knocks') + ' inside the click function, and show it with ' + c('$("#count").text("Knocks: " + knocks);') + '.',
         'The ' + c('#secret { display: none; }') + ' rule goes in the CSS, where the comment says.'
       ],
-      starter: page({ head: FONTS, css: CSS14_START, body: siteBody({ omens: 'marked', layout: true, door: true, script: jq([JS.wake, JS.knockStart]) }) }),
-      solution: page({ head: FONTS, css: CSS14, body: siteBody({ omens: 'marked', layout: true, door: true, script: jq([JS.wake, JS.knock]) }) }),
+      hollowMoon: true,
       victory: 'On the third knock the little door swings inward, and candlelight spills out across the grass. Wisp zips inside before you can stop them.'
     },
 
     {
       id: 'skull',
       act: 'spirit',
-      requires: ['summon'],
+      requires: ['knock'],
       title: 'The Fortune-Telling Skull',
       relic: { top: 'MATH.RANDOM', bottom: 'ORACLE', bg: '#20103a', fg: '#e8c8ff' },
       story: '<p>Deep in the crypt, on a velvet cushion, sits a skull with a very smug expression.</p>' +
@@ -1583,15 +1614,14 @@
         'Then: ' + c('$("#ask").on("click", function () { ... });') + ' with the two random-picking lines inside.',
         'Getting "undefined"? Check the spelling of ' + c('fortunes') + '. It must match exactly, everywhere.'
       ],
-      starter: page({ head: FONTS, css: CSS14, body: siteBody({ omens: 'marked', layout: true, door: true, skull: true, script: jq([JS.wake, JS.knock, JS.skullStart]) }) }),
-      solution: page({ head: FONTS, css: CSS14, body: siteBody({ omens: 'marked', layout: true, door: true, skull: true, script: jq([JS.wake, JS.knock, JS.skull]) }) }),
+      hollowMoon: true,
       victory: 'The skull clears its throat (somehow) and announces: "You will build many websites." Wisp claps, which is mostly just flickering.'
     },
 
     {
       id: 'counter',
       act: 'spirit',
-      requires: ['summon'],
+      requires: ['knock'],
       title: 'The Restless Hit Counter',
       relic: { top: 'LOCAL', bottom: 'STORAGE LICH', bg: '#000000', fg: '#8fd16a' },
       story: '<p>Nailed to the crypt wall is an old hit counter. Its digits are spinning slowly backwards.</p>' +
@@ -1602,7 +1632,7 @@
         '<ul><li>It only stores <em>text</em>. You put in ' + c('3') + ' and get back ' + c('"3"') + ', and ' + c('"3" + 1') + ' is ' + c('"31"') + ', not 4! Turn it back into a number with ' + c('Number()') + '.</li>' +
         '<li>On the very first visit there\'s nothing written yet, so ' + c('getItem') + ' gives you ' + c('null') + '. Luckily, ' + c('Number(null)') + ' is ' + c('0') + '.</li></ul>' +
         spell('let visits = Number(localStorage.getItem("visits"));\nvisits = visits + 1;\nlocalStorage.setItem("visits", visits);\n$("#visits").text(visits);') +
-        '<p>That runs every time the page loads: read, add one, write it back, show it.</p>' +
+        '<p>That runs every time the page loads: read, add one, write it back, show it. Press <strong>&#8635; revisit</strong> above the mirror to come back to your page and watch it count. (Editing your code makes a brand-new page, so the count starts over.)</p>' +
         '<p class="aside-note">localStorage lives in each visitor\'s own browser, so this counts <em>your</em> visits, not everybody\'s. Old sites used free counter services, which kept one shared number on a server. (In this game each page also gets its own pretend notebook, so you can\'t accidentally erase your progress.)</p>',
       objectives: [
         {
@@ -1651,8 +1681,7 @@
         'Copy the four lines from the lesson. They go inside ' + c('$(function () { ... })') + ', not inside a click handler, so they run on every visit.',
         'For the button: ' + c('$("#forget").on("click", function () { localStorage.removeItem("visits"); });') + '. Use the same name as in setItem.'
       ],
-      starter: page({ head: FONTS, css: CSS16, body: siteBody({ omens: 'marked', layout: true, door: true, skull: true, counter: true, script: jq([JS.wake, JS.knock, JS.skull, JS.counterStart]) }) }),
-      solution: FINAL,
+      hollowMoon: true,
       victory: 'The digits shudder, stop, and click forwards: 1. You leave and come back: 2. "It remembers you," Wisp says, and sounds a little jealous.'
     },
 
@@ -1991,7 +2020,7 @@
     {
       id: 'bells',
       act: 'arts',
-      requires: ['summon'],
+      requires: ['knock'],
       title: 'The Bell Tower',
       relic: { top: 'NO', bottom: 'AUTOPLAY', bg: '#3a0c16', fg: '#ffcf8a' },
       story: '<p>A narrow stair winds up to a bell tower. A rope hangs from the dark.</p>' +
@@ -2159,4 +2188,22 @@
       victory: 'Thunder cracks. The idol\'s glow turns blood-red and inside-out, the drone rises from the floor, your cursor drips. Then you end it, and the room exhales. Wisp is quiet for a long moment. "You know more than I ever did," they say. "Go haunt the web."'
     }
   ];
+
+  // The Hollow Moon chambers: build each starter from everything the chamber builds on,
+  // directly or not, and its solution from that plus its own piece.
+  var byId = {};
+  window.WOW_LEVELS.forEach(function (level) { byId[level.id] = level; });
+  function buildsOn(level, has) {
+    (level.requires || []).forEach(function (id) {
+      if (!has[id]) { has[id] = true; buildsOn(byId[id], has); }
+    });
+    return has;
+  }
+  window.WOW_LEVELS.forEach(function (level) {
+    if (!level.hollowMoon) return;
+    var has = buildsOn(level, {});
+    level.starter = hollowMoon(level.id, has);
+    has[level.id] = true;
+    level.solution = hollowMoon(level.id, has);
+  });
 })();

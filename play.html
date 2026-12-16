@@ -7,7 +7,7 @@
   <link rel="icon" href="img/favicon-skull.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=IM+Fell+English:ital@0;1&family=Pirata+One&family=VT323&display=swap">
-  <link rel="stylesheet" href="css/style.css?v=7">
+  <link rel="stylesheet" href="css/style.css?v=8">
 </head>
 <body class="play-page">
 
@@ -80,6 +80,9 @@
     <section class="pane mirror" aria-labelledby="mirror-title">
       <div class="pane-head">
         <h2 id="mirror-title"><img src="img/gifs/eyes-glowing.gif" alt="" width="15"> Scrying Mirror</h2>
+        <div class="pane-tools">
+          <button type="button" class="btn btn-small btn-quiet" id="revisit-btn" title="Reload your page in the mirror, keeping its localStorage">&#8635; revisit</button>
+        </div>
       </div>
       <div class="mirror-frame">
         <iframe id="preview" title="Preview of your page"></iframe>
@@ -123,9 +126,9 @@
   <iframe id="test-frame" class="test-frame" aria-hidden="true" tabindex="-1" title="Spell checker"></iframe>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-  <script src="js/levels.js?v=11"></script>
-  <script src="js/engine.js?v=8"></script>
+  <script src="js/levels.js?v=12"></script>
+  <script src="js/engine.js?v=9"></script>
   <script src="js/haunt.js?v=6"></script>
-  <script src="js/play.js?v=7"></script>
+  <script src="js/play.js?v=8"></script>
 </body>
 </html>

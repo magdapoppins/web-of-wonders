@@ -16,6 +16,11 @@
 
   var KEY = 'web-of-wonders:progress';
 
+  // Chambers that changed id: old id -> new id. Old links still find them, and finishing
+  // the old one still counts (so later chambers stay open). Its code and hints belonged to
+  // different content, so those go.
+  WOW.renamed = { candle: 'counter' };
+
   WOW.progress = function () {
     var p = null;
     try { p = JSON.parse(localStorage.getItem(KEY)); } catch (e) { /* private window, etc. */ }
@@ -23,8 +28,12 @@
     p.done = p.done || {};
     p.code = p.code || {};
     p.hints = p.hints || {};
-    // Chamber XVI used to be the 'candle' (a light mode); keep anyone who finished it moving.
-    if (p.done.candle) { p.done.counter = true; delete p.done.candle; }
+    Object.keys(WOW.renamed).forEach(function (old) {
+      if (p.done[old]) p.done[WOW.renamed[old]] = true;
+      delete p.done[old];
+      delete p.code[old];
+      delete p.hints[old];
+    });
     return p;
   };
 

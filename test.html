@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Chamber Tests · Web of Wonders</title>
   <link rel="icon" href="img/candle.svg">
-  <link rel="stylesheet" href="css/style.css?v=6">
+  <link rel="stylesheet" href="css/style.css?v=8">
   <style>
     body { padding: 16px; font-family: var(--font-code); font-size: 15px; }
     table { border-collapse: collapse; width: 100%; max-width: 900px; }
@@ -27,8 +27,8 @@
   <iframe id="test-frame" class="test-frame" aria-hidden="true" tabindex="-1" title="Spell checker"></iframe>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.7.1/jquery.min.js"></script>
-  <script src="js/levels.js?v=11"></script>
-  <script src="js/engine.js?v=8"></script>
+  <script src="js/levels.js?v=12"></script>
+  <script src="js/engine.js?v=9"></script>
   <script>
     $(async function () {
       var frame = $('#test-frame')[0];
@@ -64,6 +64,26 @@
           }
         });
       });
+
+      // No starter may already complete a chamber it doesn't build on, or choosing your own
+      // path would hand players answers to chambers they haven't done.
+      function buildsOn(level, has) {
+        (level.requires || []).forEach(function (id) {
+          if (!has[id]) { has[id] = true; buildsOn(WOW.byId(id), has); }
+        });
+        return has;
+      }
+      for (var x of WOW.levels) {
+        var before = buildsOn(x, {});
+        for (var y of WOW.levels) {
+          if (y === x || before[y.id] || y.act !== x.act && !(x.hollowMoon && y.hollowMoon)) continue;
+          var r = await WOW.check(y, x.starter, frame, 'test');
+          if (r.every(function (o) { return o.pass; })) {
+            failures++;
+            $('<p class="bad">').text(x.id + '\'s starter already completes ' + y.id + ', which it doesn\'t build on.').insertAfter('#summary');
+          }
+        }
+      }
       $('#summary').addClass(failures ? 'bad' : 'ok')
         .text(failures ? failures + ' chamber(s) need attention.' : 'All ' + WOW.levels.length + ' chambers are sound.');
       window.__wowTestDone = { failures: failures };
