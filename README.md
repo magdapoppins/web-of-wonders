@@ -36,10 +36,10 @@ Finish a chamber and you earn an 88×31 relic button for your reliquary.
 
 | Act | You'll learn |
 | --- | --- |
-| **I · The Bones** (HTML) | headings and paragraphs · links · images and alt text · lists · page skeleton and semantic layout |
-| **II · The Skin** (CSS) | colours · fonts and glows · the box model · classes and ids · a flexbox sidebar · `:hover`, cursors and `@keyframes` |
-| **III · The Spirit** (JavaScript & jQuery) | variables and `console.log` · loading jQuery · click events and `if` · arrays and `Math.random` · a hit counter that remembers you, with `localStorage` · making it your own |
-| **IV · The Forbidden Arts** (advanced) | CSS filters and grid galleries · tiled backgrounds and gradients · custom cursors and favicons · sound with `<audio>` and `new Audio()` · the Witching Hour: everything at once |
+| **I · The Bones** (HTML) | headings and paragraphs · links · images and alt text · lists · tables · 88×31 buttons and a "link to me" box · page skeleton and semantic layout |
+| **II · The Skin** (CSS) | colours · fonts and glows · the box model · classes and ids · a flexbox sidebar · `:hover`, cursors and `@keyframes` · scrollboxes and coloured scrollbars · floats and stamps · a `<marquee>` rebuilt in CSS |
+| **III · The Spirit** (JavaScript & jQuery) | variables and `console.log` · loading jQuery · click events and `if` · arrays and `Math.random` · a hit counter that remembers you, with `localStorage` · a guestbook form that can't be spammed with HTML · a webring · a clock and a Halloween countdown with `Date` and `setInterval` · making it your own |
+| **IV · The Forbidden Arts** (advanced) | CSS filters and grid galleries · tiled backgrounds and gradients · custom cursors and favicons · sound with `<audio>` and `new Audio()` · a cursor trail · a pixel-art familiar that stays in the corner and remembers being fed · the Witching Hour: everything at once |
 
 You don't need to know anything before you start. Act IV is meant to be hard: fewer hints, barely
 any starter code, and the last chamber gives you an almost empty page.
