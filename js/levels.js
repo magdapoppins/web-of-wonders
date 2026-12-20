@@ -1019,7 +1019,7 @@
 
     // 1. Show the time in #clock as soon as the page opens, and again every second.
     // 2. Show how many whole days have passed since born, in #haunted.
-    // 3. Show how many days are left until the next 31 October, in #halloween.
+    // 3. Show how many days are left until the next 31 October, in #halloween (0 on Halloween itself).
 
 `;
 
@@ -1035,11 +1035,12 @@
     const now = new Date();
     $("#haunted").text(Math.floor((now - born) / DAY));
 
-    let halloween = new Date(now.getFullYear(), 9, 31);
-    if (halloween < now) {
-      halloween = new Date(now.getFullYear() + 1, 9, 31);
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());   // midnight this morning
+    let halloween = new Date(today.getFullYear(), 9, 31);
+    if (halloween < today) {
+      halloween = new Date(today.getFullYear() + 1, 9, 31);
     }
-    $("#halloween").text(Math.ceil((halloween - now) / DAY));
+    $("#halloween").text(Math.round((halloween - today) / DAY));
 `;
 
   var CLOCK_BODY = function (script) {
@@ -1234,18 +1235,39 @@
     return found;
   }
 
-  // Whether some rule inside @media (prefers-reduced-motion: reduce) passes test(rule).
-  function calmRule(t, test) {
-    return t.rules().some(function (r) {
-      return r.media && /prefers-reduced-motion:\s*reduce/.test(r.media.mediaText) &&
-        Array.prototype.some.call(r.cssRules, function (inner) { return inner.style && test(inner); });
+  // The first whole number in an element's text, or null. Thousands may be split however the
+  // visitor's language likes: 8,085 or 8.085 or 8 085.
+  function numberIn(t, sel) {
+    var m = /-?\d+/.exec(t.text(sel).replace(/(\d)[,.'\s  ](?=\d{3}\b)/g, '$1'));
+    return m ? Number(m[0]) : null;
+  }
+
+  // The animations running on an element: [{ name, count }], one per comma-separated animation.
+  function animations(t, el) {
+    var names = t.layers(t.css(el, 'animation-name'));
+    var counts = t.layers(t.css(el, 'animation-iteration-count'));
+    return names.filter(function (n) { return n !== 'none'; }).map(function (name, i) {
+      return { name: name, count: counts[i % counts.length] };
     });
   }
 
-  // The first whole number in an element's text, or null. (Commas and spaces are allowed: 8,085.)
-  function numberIn(t, sel) {
-    var m = /-?\d+/.exec(t.text(sel).replace(/[,\s ]/g, ''));
-    return m ? Number(m[0]) : null;
+  // Renders the page as if the visitor had (reduce: true) or hadn't asked for less motion,
+  // whatever this computer's own setting is. The page's reduced-motion questions, in CSS and in
+  // matchMedia alike, are rewritten into ones with a fixed answer.
+  async function withMotion(t, reduce) {
+    var yes = 'min-width: 0px';
+    var no = 'max-width: 1px';
+    var code = t.code;
+    t.code = code
+      .replace(/\(\s*prefers-reduced-motion\s*\)/g, '(' + (reduce ? yes : no) + ')')
+      .replace(/prefers-reduced-motion\s*:\s*(reduce|no-preference)/g, function (m, v) {
+        return (v === 'reduce') === reduce ? yes : no;
+      });
+    try {
+      await t.reload();
+    } finally {
+      t.code = code;
+    }
   }
 
   // Signs the guestbook like a visitor: fills in the form and presses its button.
@@ -2123,7 +2145,7 @@
           check: function (t) {
             var box = t.q('#updates');
             if (!box) return 'Keep the <div id="updates"> in your HTML.';
-            var h = Math.round(box.getBoundingClientRect().height);
+            var h = Math.round(parseFloat(t.css(box, 'height')));   // the height itself, as written (padding and border not counted)
             if (h > 220) return '#updates is ' + h + 'px tall, stretching to fit everything. Give it a height, like height: 180px;';
             return h >= 80 || '#updates is only ' + h + 'px tall. Make it at least 80px, so a few updates fit.';
           }
@@ -2281,18 +2303,22 @@
         },
         {
           text: 'The words slide forever: an ' + c('infinite') + ' animation whose ' + c('@keyframes') + ' use ' + c('transform'),
-          check: function (t) {
+          check: async function (t) {
+            await withMotion(t, false);   // (on a computer that asks for less motion, the epitaph rightly holds still)
             var box = t.q('.epitaph');
             if (!box) return 'No element with class="epitaph" yet.';
             var names = t.keyframeNames();
-            var moving = [box].concat(Array.prototype.slice.call(box.querySelectorAll('*'))).filter(function (el) {
-              return names.indexOf(t.css(el, 'animation-name')) !== -1;
-            })[0];
-            if (!moving) return 'Nothing in .epitaph is animated yet. Give its span animation: scroll 15s linear infinite; and write @keyframes scroll.';
-            var name = t.css(moving, 'animation-name');
-            if (!/transform/.test(keyframesText(t, name))) return 'Your @keyframes ' + name + ' doesn\'t move anything. Use transform: translateX(-100%); in it.';
-            if (t.css(moving, 'display') === 'inline') return 'The animation is there, but spans can\'t be transformed. Give the span display: inline-block;';
-            return t.css(moving, 'animation-iteration-count') === 'infinite' || 'It slides once and stops. Add infinite to the animation.';
+            var found = [];
+            [box].concat(Array.prototype.slice.call(box.querySelectorAll('*'))).forEach(function (el) {
+              animations(t, el).forEach(function (a) {
+                if (names.indexOf(a.name) !== -1) found.push({ el: el, name: a.name, count: a.count });
+              });
+            });
+            if (!found.length) return 'Nothing in .epitaph is animated yet. Give its span animation: scroll 15s linear infinite; and write @keyframes scroll.';
+            var sliding = found.filter(function (a) { return /transform/.test(keyframesText(t, a.name)); })[0];
+            if (!sliding) return 'Your @keyframes ' + found[0].name + ' doesn\'t move anything. Use transform: translateX(-100%); in it.';
+            if (t.css(sliding.el, 'display') === 'inline') return 'The animation is there, but spans can\'t be transformed. Give the span display: inline-block;';
+            return sliding.count === 'infinite' || 'It slides once and stops. Add infinite to the animation.';
           }
         },
         {
@@ -2306,11 +2332,14 @@
         },
         {
           text: 'It holds still for visitors who ask for less motion',
-          check: function (t) {
-            var still = calmRule(t, function (r) {
-              return r.style.getPropertyValue('animation-name') === 'none' || r.style.getPropertyValue('animation-play-state') === 'paused';
+          check: async function (t) {
+            await withMotion(t, true);
+            var box = t.q('.epitaph');
+            if (!box) return 'No element with class="epitaph" yet.';
+            var moving = [box].concat(Array.prototype.slice.call(box.querySelectorAll('*'))).some(function (el) {
+              return animations(t, el).length && t.layers(t.css(el, 'animation-play-state')).some(function (s) { return s !== 'paused'; });
             });
-            return still || 'Add @media (prefers-reduced-motion: reduce) { .epitaph span { animation: none; } }';
+            return !moving || 'Add @media (prefers-reduced-motion: reduce) { .epitaph span { animation: none; } }';
           }
         }
       ],
@@ -2813,6 +2842,9 @@
         '<p>Take one date from another and you get the <strong>milliseconds</strong> between them. Divide by the milliseconds in a day to get days:</p>' +
         spell('const DAY = 1000 * 60 * 60 * 24;\nconst days = Math.floor((now - born) / DAY);') +
         '<p>You can compare dates with ' + c('<') + ' and ' + c('>') + ' too: earlier dates are smaller. That\'s how you tell whether this year\'s Halloween has already been.</p>' +
+        '<p>One trap: ' + c('new Date(2026, 9, 31)') + ' is <em>midnight</em> at the start of Halloween, so by breakfast on the day itself it\'s already "in the past". For counting whole days, compare midnight with midnight:</p>' +
+        spell('const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());   // midnight this morning') +
+        '<p>Then ' + c('Math.round((halloween - today) / DAY)') + ' is a whole number of days, and 0 on Halloween. (' + c('round') + ', because the clocks changing for summer time makes some days an hour short or long.)</p>' +
         '<h3>Ticking</h3>' +
         '<p>Write the clock as a function of your own, then ask the browser to run it every second with ' + c('setInterval') + ':</p>' +
         spell('function tick() {\n  $("#clock").text(new Date().toLocaleTimeString());\n}\ntick();                    // once now...\nsetInterval(tick, 1000);   // ...and every 1000 milliseconds after') +
@@ -2846,7 +2878,7 @@
             if (!t.q('#haunted')) return 'Keep the <span id="haunted"> in your HTML.';
             var n = numberIn(t, '#haunted');
             if (n === null) return '#haunted still says "' + t.text('#haunted') + '". Show Math.floor((now - born) / DAY) in it.';
-            var days = (Date.now() - new Date(2004, 9, 31)) / 86400000;
+            var days = (new t.win.Date() - new t.win.Date(2004, 9, 31)) / 86400000;
             if (Math.abs(n - days) <= 1) return true;
             if (Math.abs(n - days * 86400000) < 86400000 * 2) return 'That\'s milliseconds, not days. Divide by DAY.';
             return 'It\'s been about ' + Math.floor(days) + ' days, but #haunted says ' + n + '. Is born 31 October 2004? Months count from 0, so October is 9.';
@@ -2858,19 +2890,22 @@
             if (!t.q('#halloween')) return 'Keep the <span id="halloween"> in your HTML.';
             var n = numberIn(t, '#halloween');
             if (n === null) return '#halloween still says "' + t.text('#halloween') + '". Count the days from now until 31 October.';
-            var year = new Date().getFullYear();
-            var ahead = [year, year + 1].map(function (y) {
-              return (new Date(y, 9, 31) - Date.now()) / 86400000;
-            }).filter(function (d) { return d > -1; });
-            if (ahead.some(function (d) { return Math.abs(n - d) <= 1; })) return true;
+            // Whole days from midnight today to the next 31 October (0 on the day), by the page's own clock.
+            var now = new t.win.Date();
+            var today = new t.win.Date(now.getFullYear(), now.getMonth(), now.getDate());
+            var next = new t.win.Date(today.getFullYear(), 9, 31);
+            if (next < today) next = new t.win.Date(today.getFullYear() + 1, 9, 31);
+            var days = Math.round((next - today) / 86400000);
+            if (Math.abs(n - days) <= 1) return true;
             if (n < 0) return 'A negative countdown: this year\'s Halloween has already been. If it\'s in the past, count to next year\'s instead.';
-            return 'The next Halloween is about ' + Math.ceil(ahead[0]) + ' days away, but #halloween says ' + n + '.';
+            if (days === 0) return 'It\'s Halloween today, so #halloween should say 0, but it says ' + n + '. Compare Halloween with midnight this morning, not with right now.';
+            return 'The next Halloween is ' + days + ' days away, but #halloween says ' + n + '.';
           }
         }
       ],
       hints: [
         'Get the clock going first: the ' + c('tick') + ' function, one ' + c('tick();') + ' and one ' + c('setInterval') + '.',
-        'For Halloween: make ' + c('new Date(now.getFullYear(), 9, 31)') + ', and if it\'s ' + c('<') + ' now, make next year\'s instead, with ' + c('now.getFullYear() + 1') + '.'
+        'For Halloween: make ' + c('today') + ' (midnight this morning) and ' + c('new Date(today.getFullYear(), 9, 31)') + '. If Halloween is ' + c('<') + ' today, make next year\'s instead, with ' + c('today.getFullYear() + 1') + '.'
       ],
       starter: page({ title: 'The Clock Tower', head: FONTS, css: CLOCK_CSS, body: CLOCK_BODY(CLOCK_START_JS) }),
       solution: page({ title: 'The Clock Tower', head: FONTS, css: CLOCK_CSS, body: CLOCK_BODY(CLOCK_JS) }),
@@ -3329,7 +3364,7 @@
         {
           text: 'Moving the mouse leaves ' + c('.spark') + 's behind',
           check: async function (t) {
-            await t.reload();
+            await withMotion(t, false);
             [[100, 100], [140, 120], [180, 140], [220, 160]].forEach(function (p) { move(t, p[0], p[1]); });
             await t.wait(40);
             return t.qa('.spark').length > 0 || 'No sparks yet. Listen with $(document).on("mousemove", ...) and add a <span class="spark"> to the body each time.';
@@ -3338,7 +3373,7 @@
         {
           text: 'Each spark appears where the mouse is',
           check: async function (t) {
-            await t.reload();
+            await withMotion(t, false);
             move(t, 300, 200);
             await t.wait(40);
             var spark = t.qa('.spark').pop();
@@ -3352,7 +3387,7 @@
         {
           text: 'Sparks never block a click (' + c('pointer-events: none') + ')',
           check: async function (t) {
-            await t.reload();
+            await withMotion(t, false);
             move(t, 300, 200);
             await t.wait(40);
             var spark = t.qa('.spark').pop();
@@ -3363,19 +3398,19 @@
         {
           text: 'Sparks fade with a CSS animation',
           check: async function (t) {
-            await t.reload();
+            await withMotion(t, false);
             move(t, 300, 200);
             await t.wait(40);
             var spark = t.qa('.spark').pop();
             if (!spark) return 'No sparks yet.';
             var names = t.keyframeNames();
-            return names.indexOf(t.css(spark, 'animation-name')) !== -1 || 'The sparks don\'t fade. Write @keyframes fade { to { opacity: 0; } } and give .spark animation: fade 1s forwards;';
+            return animations(t, spark).some(function (a) { return names.indexOf(a.name) !== -1; }) || 'The sparks don\'t fade. Write @keyframes fade { to { opacity: 0; } } and give .spark animation: fade 1s forwards;';
           }
         },
         {
           text: 'Each spark is removed within two seconds',
           check: async function (t) {
-            await t.reload();
+            await withMotion(t, false);
             [[100, 100], [140, 120], [180, 140]].forEach(function (p) { move(t, p[0], p[1]); });
             await t.wait(40);
             if (!t.qa('.spark').length) return 'No sparks yet.';
@@ -3387,31 +3422,15 @@
         {
           text: 'No trail for visitors who ask for less motion',
           check: async function (t) {
-            await t.reload();
+            await withMotion(t, false);
             move(t, 300, 200);
             await t.wait(40);
             if (!t.qa('.spark').length) return 'No sparks yet.';
-            var hidden = calmRule(t, function (r) {
-              return /spark/.test(r.selectorText || '') && r.style.getPropertyValue('display') === 'none';
-            });
-            if (hidden) return true;
-            // Pretend this visitor asked for less motion, then move the mouse.
-            var stub = '<script>window.matchMedia = (function (real) { return function (q) {' +
-              ' var asked = /prefers-reduced-motion/.test(q);' +
-              ' if (!asked) return real.call(window, q);' +
-              ' var noop = function () {};' +
-              ' return { matches: /reduce/.test(q), media: q, onchange: null, addListener: noop, removeListener: noop, addEventListener: noop, removeEventListener: noop, dispatchEvent: function () { return false; } };' +
-              ' }; })(window.matchMedia);<\/script>';
-            var code = t.code;
-            t.code = /<head[^>]*>/i.test(code) ? code.replace(/<head[^>]*>/i, function (m) { return m + stub; }) : stub + code;
-            try {
-              await t.reload();
-              [[100, 100], [140, 120], [180, 140]].forEach(function (p) { move(t, p[0], p[1]); });
-              await t.wait(40);
-              return !t.qa('.spark').length || 'Visitors who asked for less motion still get the trail. Check window.matchMedia("(prefers-reduced-motion: reduce)").matches, and skip the sparks when it\'s true.';
-            } finally {
-              t.code = code;
-            }
+            await withMotion(t, true);
+            [[100, 100], [140, 120], [180, 140]].forEach(function (p) { move(t, p[0], p[1]); });
+            await t.wait(40);
+            return !t.qa('.spark').some(function (spark) { return t.visible(spark); }) ||
+              'Visitors who asked for less motion still get the trail. Check window.matchMedia("(prefers-reduced-motion: reduce)").matches, and skip the sparks when it\'s true.';
           }
         }
       ],
