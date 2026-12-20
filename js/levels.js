@@ -733,6 +733,473 @@
 </html>
 `);
 
+  // ---------------------------------------------------------------------------
+  // Side rooms: chambers outside The Hollow Moon, each with a small page of its own.
+  // ---------------------------------------------------------------------------
+
+  var ROOM_MAIN = `
+    main {
+      max-width: 560px;
+      margin: 0 auto;
+    }
+`;
+
+  var UPDATES_BODY = `
+<header>
+  <h1>Updates from Beyond</h1>
+</header>
+
+<main>
+  <p>Every homepage kept a log of what changed. Newest at the top, naturally.</p>
+
+  <div id="updates">
+    <p><b>31 Oct 2004</b>: Added a guestbook. Nobody has signed it yet.</p>
+    <p><b>19 Oct 2004</b>: New background! It's bricks now.</p>
+    <p><b>3 Oct 2004</b>: Fixed the hit counter. It was counting backwards again.</p>
+    <p><b>21 Sep 2004</b>: Made a shrine to moths. More moths coming soon.</p>
+    <p><b>2 Sep 2004</b>: Learned about tables. Used them for everything.</p>
+    <p><b>28 Aug 2004</b>: Changed my mood to "restless".</p>
+    <p><b>14 Aug 2004</b>: Site under construction. Please excuse the cobwebs.</p>
+    <p><b>1 Aug 2004</b>: Hello world! This is my homepage.</p>
+  </div>
+
+  <p>Thanks for scrolling. The dead appreciate it.</p>
+</main>
+`;
+
+  var UPDATES_START_CSS = css(ARTS_BASE, ROOM_MAIN, `
+    #updates p {
+      margin: 0 0 10px;
+    }
+`, '\n    /* Seal the updates into a box that scrolls */\n');
+
+  var UPDATES_CSS = css(ARTS_BASE, ROOM_MAIN, `
+    #updates p {
+      margin: 0 0 10px;
+    }
+
+    #updates {
+      height: 180px;
+      overflow-y: auto;
+      padding: 10px;
+      border: 4px ridge #6e4f8a;
+      background-color: #140d1c;
+      scrollbar-color: #6e4f8a #140d1c;
+      scrollbar-width: thin;
+    }
+`);
+
+  var STAMPS_BODY = `
+<header>
+  <h1>About the Keeper</h1>
+</header>
+
+<main>
+  <img id="keeper" src="img/gifs/ghost-wavy.gif" alt="A wavy little ghost, waving back" width="140">
+  <p>Hello! I'm the keeper of this crypt. I like moths, thunderstorms and websites made by hand. I've been dead since 2004, but I still update this page whenever I can.</p>
+
+  <section id="stamps">
+    <h2>My stamps</h2>
+    <img src="img/stamps/moths.svg" alt="Stamp: I love moths" width="99" height="56">
+    <img src="img/stamps/no-autoplay.svg" alt="Stamp: no autoplay" width="99" height="56">
+    <img src="img/stamps/candlelit.svg" alt="Stamp: made by candlelight" width="99" height="56">
+  </section>
+</main>
+`;
+
+  var STAMPS_CSS = css(ARTS_BASE, ROOM_MAIN, `
+    #keeper {
+      float: left;
+      margin: 0 16px 8px 0;
+    }
+
+    #stamps {
+      clear: both;
+    }
+
+    #stamps img {
+      border: 3px dotted #e8dcc0;
+      margin: 4px;
+    }
+`);
+
+  var EPITAPH_WORDS = 'Here lies &lt;marquee&gt;. Obsolete, but never forgotten. It scrolled so we could read.';
+
+  var EPITAPH_BODY = function (solved) {
+    return `
+<header>
+  <h1>The Scrolling Epitaph</h1>
+</header>
+
+<main>
+  ` + (solved ? '<div class="epitaph">\n    <span>' + EPITAPH_WORDS + '</span>\n  </div>' : '<marquee>' + EPITAPH_WORDS + '</marquee>') + `
+
+  <p>Every old homepage had words sliding across it: news, welcomes, warnings. They came from the
+    &lt;marquee&gt; tag, which browsers still obey but the HTML rules gave up on long ago.</p>
+  <p>Give it a proper burial, and raise it again in CSS.</p>
+</main>
+`;
+  };
+
+  var EPITAPH_CSS = css(ARTS_BASE, ROOM_MAIN, `
+    .epitaph {
+      overflow: hidden;
+      white-space: nowrap;
+      border-top: 1px solid #3d2d4d;
+      border-bottom: 1px solid #3d2d4d;
+      padding: 6px 0;
+    }
+
+    .epitaph span {
+      display: inline-block;
+      padding-left: 100%;
+      animation: scroll 15s linear infinite;
+    }
+
+    .epitaph:hover span {
+      animation-play-state: paused;
+    }
+
+    @keyframes scroll {
+      to { transform: translateX(-100%); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .epitaph span {
+        animation: none;
+        padding-left: 0;
+      }
+    }
+`);
+
+  var GUESTBOOK_CSS = css(ARTS_BASE, ROOM_MAIN, `
+    input, textarea, button {
+      font: inherit;
+      color: #e8dcc0;
+      background-color: #1c1326;
+      border: 1px solid #6e4f8a;
+      padding: 4px 6px;
+    }
+
+    #entries li {
+      margin-bottom: 6px;
+    }
+`);
+
+  var GUESTBOOK_FORM = `<form id="sign">
+    <p>
+      <label for="name">Your name</label><br>
+      <input id="name" type="text">
+    </p>
+    <p>
+      <label for="message">Your message</label><br>
+      <textarea id="message" rows="3" cols="40"></textarea>
+    </p>
+    <p><button type="submit">Sign the guestbook</button></p>
+  </form>`;
+
+  var GUESTBOOK_JS = `    $("#sign").on("submit", function (event) {
+      event.preventDefault();
+
+      const name = $("#name").val().trim();
+      const message = $("#message").val().trim();
+      if (name === "" || message === "") {
+        return;
+      }
+
+      const entry = $("<li>").text(name + ": " + message);
+      $("#entries").prepend(entry);
+
+      $("#name").val("");
+      $("#message").val("");
+    });
+`;
+
+  var GUESTBOOK_BODY = function (form, script) {
+    return `
+<header>
+  <h1>The Guestbook</h1>
+  <p>Sign it. Everyone used to.</p>
+</header>
+
+<main>
+  <h2>Sign the book</h2>
+  ` + form + `
+
+  <h2>Signatures</h2>
+  <ul id="entries">
+    <li>a moth: nice site!!</li>
+    <li>xX_raven_Xx: linked u from my shrine</li>
+  </ul>
+</main>
+
+` + JQUERY + '<script>\n  $(function () {\n' + script + '  });\n</script>\n';
+  };
+
+  var WEBRING_CSS = css(ARTS_BASE, ROOM_MAIN, `
+    .webring {
+      text-align: center;
+      border: 3px double #6e4f8a;
+      padding: 10px;
+    }
+
+    #member {
+      font-family: "Pirata One", Georgia, serif;
+      font-size: 28px;
+      color: #f2c14e;
+    }
+
+    button {
+      font: inherit;
+      color: #e8dcc0;
+      background-color: #1c1326;
+      border: 1px solid #6e4f8a;
+      padding: 4px 10px;
+    }
+`);
+
+  var WEBRING_MEMBERS = '    const members = ["The Hollow Moon", "Moth Parlour", "Raven Radio", "The Bone Orchard", "Cobweb Corner"];\n' +
+    '    let here = 0;\n';
+
+  var WEBRING_JS = WEBRING_MEMBERS + `
+    function show() {
+      $("#member").text(members[here]);
+    }
+
+    $("#next").on("click", function () {
+      here = (here + 1) % members.length;
+      show();
+    });
+
+    $("#prev").on("click", function () {
+      here = (here - 1 + members.length) % members.length;
+      show();
+    });
+
+    $("#random").on("click", function () {
+      here = Math.floor(Math.random() * members.length);
+      show();
+    });
+`;
+
+  var WEBRING_BODY = function (script) {
+    return `
+<header>
+  <h1>The Restless Ring</h1>
+  <p>A webring for homepages that won't stay buried.</p>
+</header>
+
+<main>
+  <div class="webring">
+    <p>&#9760; You are visiting &#9760;</p>
+    <p id="member">The Hollow Moon</p>
+    <p>
+      <button id="prev">&larr; prev</button>
+      <button id="random">random</button>
+      <button id="next">next &rarr;</button>
+    </p>
+  </div>
+</main>
+
+` + JQUERY + '<script>\n  $(function () {\n' + script + '  });\n</script>\n';
+  };
+
+  var CLOCK_CSS = css(ARTS_BASE, ROOM_MAIN, `
+    #clock, #haunted, #halloween {
+      font-family: "Courier New", monospace;
+      background-color: #000;
+      color: #8fd16a;
+      border: 1px solid #3d2d4d;
+      padding: 2px 6px;
+    }
+`);
+
+  var CLOCK_START_JS = `    const born = new Date(2004, 9, 31);   // months count from 0, so 9 is October
+    const DAY = 1000 * 60 * 60 * 24;      // the milliseconds in a day
+
+    // 1. Show the time in #clock as soon as the page opens, and again every second.
+    // 2. Show how many whole days have passed since born, in #haunted.
+    // 3. Show how many days are left until the next 31 October, in #halloween (0 on Halloween itself).
+
+`;
+
+  var CLOCK_JS = `    const born = new Date(2004, 9, 31);   // months count from 0, so 9 is October
+    const DAY = 1000 * 60 * 60 * 24;      // the milliseconds in a day
+
+    function tick() {
+      $("#clock").text(new Date().toLocaleTimeString());
+    }
+    tick();
+    setInterval(tick, 1000);
+
+    const now = new Date();
+    $("#haunted").text(Math.floor((now - born) / DAY));
+
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());   // midnight this morning
+    let halloween = new Date(today.getFullYear(), 9, 31);
+    if (halloween < today) {
+      halloween = new Date(today.getFullYear() + 1, 9, 31);
+    }
+    $("#halloween").text(Math.round((halloween - today) / DAY));
+`;
+
+  var CLOCK_BODY = function (script) {
+    return `
+<header>
+  <h1>The Clock Tower</h1>
+</header>
+
+<main>
+  <p>The time in the tower: <span id="clock">--:--:--</span></p>
+  <p>This crypt was raised on 31 October 2004. It has been haunted for <span id="haunted">???</span> days.</p>
+  <p>Halloween comes again in <span id="halloween">???</span> days.</p>
+</main>
+
+` + JQUERY + '<script>\n  $(function () {\n' + script + '  });\n</script>\n';
+  };
+
+  var TRAIL_CSS = css(ARTS_BASE, ROOM_MAIN, `
+    .spark {
+      position: absolute;
+      color: #8fd16a;
+      text-shadow: 0 0 6px #8fd16a;
+      pointer-events: none;
+      animation: fade 1s ease-out forwards;
+    }
+
+    @keyframes fade {
+      to {
+        opacity: 0;
+        transform: translateY(-20px) scale(0.5);
+      }
+    }
+`);
+
+  var TRAIL_JS = `    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    $(document).on("mousemove", function (event) {
+      if (calm) {
+        return;
+      }
+      const spark = $("<span class='spark'>✦</span>");
+      spark.css({ left: event.pageX, top: event.pageY });
+      spark.appendTo("body");
+
+      setTimeout(function () {
+        spark.remove();
+      }, 1000);
+    });
+`;
+
+  var TRAIL_BODY = function (script) {
+    return `
+<header>
+  <h1>Trail of Wisps</h1>
+</header>
+
+<main>
+  <p>Move your mouse through the dark. Something should follow it.</p>
+  <p>The trail must never get in the way. Try clicking <a href="https://32bit.cafe">this link</a> right through it.</p>
+</main>
+
+` + JQUERY + '<script>\n  $(function () {\n' + script + '  });\n</script>\n';
+  };
+
+  var FAMILIAR_BASE_CSS = css(ARTS_BASE, `
+    main {
+      position: relative;   /* so the cobweb can hang in its corner */
+      min-height: 1400px;
+      padding: 20px;
+      background-color: rgba(20, 13, 28, 0.92);
+      border: 1px solid #3d2d4d;
+    }
+
+    main::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 90px;
+      height: 90px;
+      background: url(img/cobweb.svg) no-repeat top right / contain;
+    }
+`);
+
+  var FAMILIAR_START_CSS = css(FAMILIAR_BASE_CSS, `
+    #familiar {
+      width: 120px;
+      text-align: center;
+      font-size: 14px;
+    }
+
+    #familiar p {
+      margin: 4px 0;
+    }
+`, '\n    /* Park the familiar in the corner, on top of everything, with crisp pixels */\n');
+
+  var FAMILIAR_CSS = css(FAMILIAR_BASE_CSS, `
+    #familiar {
+      width: 120px;
+      text-align: center;
+      font-size: 14px;
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 10;
+    }
+
+    #familiar p {
+      margin: 4px 0;
+    }
+
+    #familiar img {
+      width: 64px;
+      image-rendering: pixelated;
+      cursor: pointer;
+    }
+`);
+
+  var FAMILIAR_JS = `    let fed = Number(localStorage.getItem("fed"));
+
+    function show() {
+      $("#fed").text(fed);
+      if (fed >= 3) {
+        $("#mood").text("Purring.");
+      } else {
+        $("#mood").text("Hungry...");
+      }
+    }
+    show();
+
+    $("#familiar img").on("click", function () {
+      fed = fed + 1;
+      localStorage.setItem("fed", fed);
+      show();
+    });
+`;
+
+  var FAMILIAR_BODY = function (script) {
+    return `
+<div id="familiar">
+  <p id="mood">Hungry...</p>
+  <img src="img/familiar-cat.png" alt="Your familiar: a small black cat with green eyes">
+  <p>Fed <span id="fed">0</span> times</p>
+</div>
+
+<header>
+  <h1>Adopt a Familiar</h1>
+</header>
+
+<main>
+  <p>Every witch needs a familiar, and every old homepage had a pet: a little creature in the corner that
+    visitors could feed or poke. People adopted them from adoption sites and gave them a home on their own.</p>
+  <p>This one is yours. It should follow you down the page, get hungry, and remember who fed it.</p>
+  <p>(Scroll down. It should stay with you.)</p>
+</main>
+
+` + JQUERY + '<script>\n  $(function () {\n' + script + '  });\n</script>\n';
+  };
+
   var FILTERS = /(grayscale|sepia|blur|brightness|contrast|hue-rotate|invert|opacity|saturate|drop-shadow)\(/g;
 
   function countFilters(value) {
@@ -753,6 +1220,109 @@
     return true;
   }
 
+  // The text of the @keyframes with this name, so a check can see what it animates.
+  function keyframesText(t, name) {
+    var found = '';
+    var walk = function (list) {
+      Array.prototype.forEach.call(list, function (r) {
+        if (r.type === 7 && r.name === name) found = r.cssText;
+        else if (r.cssRules) walk(r.cssRules);
+      });
+    };
+    Array.prototype.forEach.call(t.doc.styleSheets, function (sheet) {
+      try { walk(sheet.cssRules); } catch (e) { /* not ours to read */ }
+    });
+    return found;
+  }
+
+  // The first whole number in an element's text, or null. Thousands may be split however the
+  // visitor's language likes: 8,085 or 8.085 or 8 085.
+  function numberIn(t, sel) {
+    var m = /-?\d+/.exec(t.text(sel).replace(/(\d)[,.'\s  ](?=\d{3}\b)/g, '$1'));
+    return m ? Number(m[0]) : null;
+  }
+
+  // The animations running on an element: [{ name, count }], one per comma-separated animation.
+  function animations(t, el) {
+    var names = t.layers(t.css(el, 'animation-name'));
+    var counts = t.layers(t.css(el, 'animation-iteration-count'));
+    return names.filter(function (n) { return n !== 'none'; }).map(function (name, i) {
+      return { name: name, count: counts[i % counts.length] };
+    });
+  }
+
+  // Renders the page as if the visitor had (reduce: true) or hadn't asked for less motion,
+  // whatever this computer's own setting is. The page's reduced-motion questions, in CSS and in
+  // matchMedia alike, are rewritten into ones with a fixed answer.
+  async function withMotion(t, reduce) {
+    var yes = 'min-width: 0px';
+    var no = 'max-width: 1px';
+    var code = t.code;
+    t.code = code
+      .replace(/\(\s*prefers-reduced-motion\s*\)/g, '(' + (reduce ? yes : no) + ')')
+      .replace(/prefers-reduced-motion\s*:\s*(reduce|no-preference)/g, function (m, v) {
+        return (v === 'reduce') === reduce ? yes : no;
+      });
+    try {
+      await t.reload();
+    } finally {
+      t.code = code;
+    }
+  }
+
+  // Signs the guestbook like a visitor: fills in the form and presses its button.
+  // Notes whether the page's own code stopped the reload (in t.win.__wowSubmitted), then stops it anyway.
+  async function sign(t, name, message) {
+    var form = t.q('form');
+    if (!form) return 'There\'s no <form> yet.';
+    var nameBox = form.querySelector('input:not([type]), input[type="text"]');
+    var messageBox = form.querySelector('textarea');
+    if (!nameBox || !messageBox) return 'The form needs a name <input> and a message <textarea>.';
+    nameBox.value = name;
+    messageBox.value = message;
+    if (!t.win.__wowGuard) {
+      t.win.__wowGuard = true;
+      // Catch the submit on its way down, before the page's handlers, and again on its way back up, after them.
+      // (jQuery's `return false` stops it coming back up, but that also stops the reload.)
+      t.win.addEventListener('submit', function (e) { t.win.__wowSubmitted = { event: e, prevented: null }; }, true);
+      t.win.addEventListener('submit', function (e) {
+        t.win.__wowSubmitted.prevented = e.defaultPrevented;
+        e.preventDefault();
+      });
+    }
+    t.win.__wowSubmitted = null;
+    var button = form.querySelector('button:not([type="button"]):not([type="reset"]), input[type="submit"]');
+    if (button) button.click(); else form.requestSubmit();
+    await t.wait(60);
+    var s = t.win.__wowSubmitted;
+    if (s) t.win.__wowSubmitted = { prevented: s.prevented === null ? s.event.defaultPrevented : s.prevented };
+    return true;
+  }
+
+  // Goes round the webring with #next until it comes back to the start (or gives up).
+  // Resolves to { names: every member seen, in order, starting with the first; back: whether it came round }
+  async function ringTour(t) {
+    await t.reload();
+    var names = [t.text('#member')];
+    for (var i = 0; i < 30; i++) {
+      await t.click('#next', 0);
+      var name = t.text('#member');
+      if (name === names[0]) return { names: names, back: true };
+      names.push(name);
+    }
+    return { names: names, back: false };
+  }
+
+  function lost(name) {
+    return !name || name === 'undefined';
+  }
+
+  // Moves the mouse over the page, like a visitor would.
+  function move(t, x, y) {
+    var target = t.doc.elementFromPoint(x, y) || t.doc.body;
+    target.dispatchEvent(new t.win.MouseEvent('mousemove', { clientX: x, clientY: y, bubbles: true, view: t.win }));
+  }
+
   // ---------------------------------------------------------------------------
   // The acts
   // ---------------------------------------------------------------------------
@@ -762,7 +1332,7 @@
     { id: 'skin', name: 'The Skin', numeral: 'II', blurb: 'CSS: colour, type and layout, wrapped over the bones.' },
     { id: 'spirit', name: 'The Spirit', numeral: 'III', blurb: 'JavaScript and jQuery: the ghost that makes a page move.' },
     { id: 'arts', name: 'The Forbidden Arts', numeral: 'IV', forbidden: true,
-      blurb: 'Advanced spells: filters, textures, cursors, sigils and sound. Harder tasks, fewer hints, and Wisp won\'t hold your hand.' }
+      blurb: 'Advanced spells: filters, textures, cursors, sound, mouse trails and a familiar of your own. Harder tasks, fewer hints, and Wisp won\'t hold your hand.' }
   ];
 
   // ---------------------------------------------------------------------------
@@ -787,7 +1357,7 @@
         '<p>For ordinary writing, use a paragraph:</p>' +
         spell('<p>Welcome, traveller, to my little crypt on the web.</p>') +
         '<p>Anything between ' + c('<!--') + ' and ' + c('-->') + ' is a <strong>comment</strong>. The browser ignores it, so you can leave notes to yourself.</p>' +
-        '<p>Your grimoire already holds a page <strong>skeleton</strong>, the same one every real ' + c('index.html') + ' has: ' + c('<html>') + ', a ' + c('<head>') + ' and a ' + c('<body>') + '. Everything visitors see goes inside ' + c('<body>') + ', where the "Your code here" comment is. Don\'t worry about the rest yet; we\'ll dissect those bones in Chamber V.</p>' +
+        '<p>Your grimoire already holds a page <strong>skeleton</strong>, the same one every real ' + c('index.html') + ' has: ' + c('<html>') + ', a ' + c('<head>') + ' and a ' + c('<body>') + '. Everything visitors see goes inside ' + c('<body>') + ', where the "Your code here" comment is. Don\'t worry about the rest yet; we\'ll dissect those bones in The Crypt\'s Floorplan.</p>' +
         '<p>One line in the head, ' + c('<link rel="stylesheet" href="style.css">') + ', borrows Wisp\'s stylesheet, which is why your page already looks spooky. (<a href="style.css" target="_blank" rel="noopener">Peek inside style.css</a>. In Act II you\'ll write your own.)</p>' +
         '<p class="aside-note">Type into the <strong>grimoire</strong> and watch the <strong>scrying mirror</strong> update. When you think you\'re done, press <strong>Cast the spell</strong>.</p>',
       objectives: [
@@ -975,6 +1545,152 @@
       starter: skeleton('<h1>The Hollow Moon</h1>\n<p>Welcome, traveller, to my little crypt on the web.</p>\n\n<h2>Things that haunt me</h2>\n<!-- Your code here: a list of at least three things -->\n\n'),
       solution: skeleton('<h1>The Hollow Moon</h1>\n<p>Welcome, traveller, to my little crypt on the web.</p>\n\n<h2>Things that haunt me</h2>\n<ul>\n  <li>Thunderstorms at 3am</li>\n  <li>Old forums nobody posts on anymore</li>\n  <li>Moths</li>\n</ul>\n'),
       victory: 'The bones rattle and rearrange themselves into a tidy column. Wisp counts them twice, just to be sure.'
+    },
+
+    {
+      id: 'ledger',
+      act: 'bones',
+      requires: ['gravestone'],
+      title: 'The Ledger of the Dead',
+      relic: { top: '<TABLE>', bottom: 'TABULATOR', bg: '#2b2416', fg: '#e8dcc0' },
+      story: '<p>In the sexton\'s hut, a huge book lies open on the desk. Every page is ruled into neat little boxes: name, born, died, cause.</p>' +
+        '<p><em>"The ledger,"</em> Wisp says. <em>"Old homepages had one too: the \'about me\' table. Name, age, star sign, mood, what you\'re listening to. One line each. Let\'s write yours in."</em></p>',
+      lesson: '<p>A <strong>table</strong> arranges things in rows and columns. It\'s built from rows, and the rows are built from cells:</p>' +
+        spell('<table>\n  <caption>The keeper, in brief</caption>\n  <tr>\n    <th>Name</th>\n    <td>Morrow</td>\n  </tr>\n  <tr>\n    <th>Mood</th>\n    <td>restless</td>\n  </tr>\n</table>') +
+        '<ul><li>' + c('<tr>') + ' is a <strong>t</strong>able <strong>r</strong>ow.</li>' +
+        '<li>' + c('<th>') + ' is a <strong>t</strong>able <strong>h</strong>eading cell, the label. Browsers make it bold, and screen readers announce it along with the cells beside it.</li>' +
+        '<li>' + c('<td>') + ' is a <strong>t</strong>able <strong>d</strong>ata cell, the answer.</li>' +
+        '<li>' + c('<caption>') + ' names the whole table. It goes straight after ' + c('<table>') + '.</li></ul>' +
+        '<p>Every cell lives inside a row, and every row lives inside the table. Indent them like nesting dolls and it\'s easy to see which is which.</p>' +
+        '<p class="aside-note">In the late 90s people built entire page layouts out of invisible tables, with spacer gifs propping up the gaps. Don\'t. Tables are for things that really are rows and columns, like this ledger. The layout comes later, with CSS.</p>',
+      objectives: [
+        {
+          text: 'A ' + c('<table>') + ' named with a ' + c('<caption>'),
+          check: function (t) {
+            var table = t.q('table');
+            if (!table) return 'No <table> yet. Start with <table> and end with </table>.';
+            if (!table.caption) return 'Your table has no <caption>. Put one straight after the opening <table> tag.';
+            return !!t.text(table.caption) || 'Your <caption> is empty. Give the ledger a name.';
+          }
+        },
+        {
+          text: 'At least three rows, each with a ' + c('<th>') + ' label and a ' + c('<td>') + ' answer',
+          check: function (t) {
+            var table = t.q('table');
+            if (!table) return 'No <table> yet.';
+            var rows = Array.prototype.filter.call(table.rows, function (tr) {
+              return tr.querySelector('th') && tr.querySelector('td');
+            });
+            if (rows.length >= 3) return true;
+            if (table.rows.length >= 3) return 'Put each label in a <th> and each answer in a <td>, both inside the same <tr>.';
+            return 'Your ledger has ' + rows.length + ' complete row' + (rows.length === 1 ? '' : 's') + '. Three at least!';
+          }
+        },
+        {
+          text: 'No empty cells',
+          check: function (t) {
+            var cells = t.qa('table th, table td');
+            if (!cells.length) return 'No cells yet.';
+            var empty = cells.filter(function (cell) { return !t.text(cell); });
+            return !empty.length || 'One of your cells is empty. Write something between <' + empty[0].tagName.toLowerCase() + '> and its closing tag.';
+          }
+        }
+      ],
+      hints: [
+        'Build it one row at a time: ' + c('<tr>') + ', then a ' + c('<th>') + ' and a ' + c('<td>') + ' inside it, then ' + c('</tr>') + '.',
+        'The ' + c('<caption>') + ' goes inside the table, before the first row.',
+        'If a cell turns up in a strange place, check every ' + c('<tr>') + ' has its ' + c('</tr>') + '.'
+      ],
+      starter: skeleton('<h1>The Hollow Moon</h1>\n<p>Welcome, traveller, to my little crypt on the web.</p>\n\n<h2>About the keeper</h2>\n' +
+        '<!-- Your code here: a <table> with a <caption>, and a row for each of these:\n' +
+        '       Name: Morrow\n       Haunting since: 2004\n       Mood: restless\n       Listening to: rain on the gutters -->\n\n'),
+      solution: skeleton('<h1>The Hollow Moon</h1>\n<p>Welcome, traveller, to my little crypt on the web.</p>\n\n<h2>About the keeper</h2>\n' +
+        '<table>\n  <caption>The keeper, in brief</caption>\n' +
+        '  <tr>\n    <th>Name</th>\n    <td>Morrow</td>\n  </tr>\n' +
+        '  <tr>\n    <th>Haunting since</th>\n    <td>2004</td>\n  </tr>\n' +
+        '  <tr>\n    <th>Mood</th>\n    <td>restless</td>\n  </tr>\n' +
+        '  <tr>\n    <th>Listening to</th>\n    <td>rain on the gutters</td>\n  </tr>\n</table>\n'),
+      victory: 'The ink dries, and your line in the ledger glows faintly. Wisp reads it over your shoulder. "Mood: restless," they say. "Same."'
+    },
+
+    {
+      id: 'buttons',
+      act: 'bones',
+      requires: ['doorways', 'portrait'],
+      title: 'The Button Wall',
+      relic: { top: '88 x 31', bottom: 'COLLECTOR', bg: '#0b2545', fg: '#f2c14e' },
+      story: '<p>One wall of the mausoleum is covered, floor to ceiling, in tiny glowing rectangles. Each one is a little advert for somebody\'s homepage.</p>' +
+        '<p><em>"Buttons!"</em> Wisp says. <em>"Eighty-eight pixels by thirty-one, every one of them. You put your neighbours\' buttons on your site, and they put yours on theirs. That\'s how people found each other, before search engines decided everything."</em></p>',
+      lesson: '<p>A button is just a picture inside a link. Put the ' + c('<img>') + ' between ' + c('<a>') + ' and ' + c('</a>') + ' and the whole picture becomes clickable:</p>' +
+        spell('<a href="https://32bit.cafe"><img src="img/buttons/32bit-cafe.gif" alt="32-Bit Cafe" width="88" height="31"></a>') +
+        '<ul><li>The ' + c('alt') + ' on a picture-link should say <em>where it goes</em>, not what the picture looks like. A screen reader announces it as the name of the link.</li>' +
+        '<li>Write ' + c('width="88" height="31"') + ' on the tag. The browser can then save the space before the picture arrives, so the page doesn\'t jump around while it loads.</li></ul>' +
+        '<p>Buttons for you to use: ' + c('img/buttons/32bit-cafe.gif') + ' for ' + c('https://32bit.cafe') + ', and ' + c('img/gifs/button-horrorgifs.gif') + ' for ' + c('https://horrorgifs.neocities.org') + '.</p>' +
+        '<h3>Link to me!</h3>' +
+        '<p>Homepages offered their own button with the code to copy, in a box. A ' + c('<textarea>') + ' is that box: anything inside it is shown as plain text, so the tags are not obeyed. ' + c('readonly') + ' lets visitors select and copy it without typing over it.</p>' +
+        spell('<textarea readonly rows="3" cols="50"><a href="https://YOURSITE.neocities.org"><img src="https://YOURSITE.neocities.org/img/buttons/hollow-moon.svg" alt="The Hollow Moon"></a></textarea>') +
+        '<p>The code inside uses full addresses, because it\'s going to be pasted onto someone else\'s site.</p>' +
+        '<p class="aside-note">Ask before taking someone\'s button, and save it to your own site rather than hotlinking. Lots of sites have a "link to us" page that says what they prefer.</p>',
+      objectives: [
+        {
+          text: 'At least two buttons that are links: an ' + c('<img>') + ' inside an ' + c('<a href="...">'),
+          check: function (t) {
+            var links = t.qa('a[href]').filter(function (a) { return a.querySelector('img'); });
+            if (links.length < 2) return 'Found ' + links.length + ' button link' + (links.length === 1 ? '' : 's') + '. Put an <img> between <a href="..."> and </a>, twice.';
+            var broken = links.map(function (a) { return a.querySelector('img'); }).filter(function (img) { return !img.complete || !img.naturalWidth; })[0];
+            return !broken || 'The button at "' + broken.getAttribute('src') + '" can\'t be found. Check the file name.';
+          }
+        },
+        {
+          text: 'Every button says its size: ' + c('width="88" height="31"'),
+          check: function (t) {
+            var imgs = t.qa('a[href] img');
+            if (!imgs.length) return 'No button links yet.';
+            var bare = imgs.filter(function (img) { return img.getAttribute('width') !== '88' || img.getAttribute('height') !== '31'; })[0];
+            return !bare || 'The button "' + bare.getAttribute('src') + '" needs width="88" height="31" on its tag.';
+          }
+        },
+        {
+          text: 'Each button\'s ' + c('alt') + ' names the site it leads to',
+          check: function (t) {
+            var imgs = t.qa('a[href] img');
+            if (!imgs.length) return 'No button links yet.';
+            var bad = imgs.filter(function (img) {
+              var alt = (img.getAttribute('alt') || '').trim();
+              return alt.length < 3 || /^(button|88x31|image|img|picture|link)$/i.test(alt);
+            })[0];
+            return !bad || 'The button "' + bad.getAttribute('src') + '" needs an alt naming the site, like alt="32-Bit Cafe".';
+          }
+        },
+        {
+          text: 'A "link to me" box: a ' + c('<textarea readonly>') + ' holding the code for your button',
+          check: function (t) {
+            var box = t.q('textarea');
+            if (!box) return 'No <textarea> yet. Put one under your own button.';
+            if (!box.hasAttribute('readonly')) return 'Add readonly to the <textarea>, so visitors can copy the code without typing over it.';
+            var code = box.value;
+            if (!/<a\s[^>]*href\s*=/i.test(code)) return 'The box should hold a whole link: <a href="..."><img src="..." alt="..."></a>';
+            return /<img\s[^>]*src\s*=/i.test(code) || 'The link in your box needs the <img> of your button inside it.';
+          }
+        }
+      ],
+      hints: [
+        'Write the ' + c('<a href="...">') + ' first, then the ' + c('<img>') + ' tag, then ' + c('</a>') + ', all on one line.',
+        'Put both buttons in the same ' + c('<p>') + ' and they\'ll sit side by side.',
+        'In the box, write the link code exactly as you would on a page. The ' + c('<textarea>') + ' shows it as text instead of obeying it.'
+      ],
+      starter: skeleton('<h1>The Hollow Moon</h1>\n<p>Welcome, traveller, to my little crypt on the web.</p>\n\n<h2>Neighbours</h2>\n' +
+        '<!-- Your code here: button links for https://32bit.cafe (img/buttons/32bit-cafe.gif)\n' +
+        '     and https://horrorgifs.neocities.org (img/gifs/button-horrorgifs.gif) -->\n\n' +
+        '<h2>Link to me!</h2>\n<img src="img/buttons/hollow-moon.svg" alt="The Hollow Moon" width="88" height="31">\n' +
+        '<!-- Your code here: a <textarea readonly> holding the code for this button -->\n\n'),
+      solution: skeleton('<h1>The Hollow Moon</h1>\n<p>Welcome, traveller, to my little crypt on the web.</p>\n\n<h2>Neighbours</h2>\n' +
+        '<p>\n  <a href="https://32bit.cafe"><img src="img/buttons/32bit-cafe.gif" alt="32-Bit Cafe" width="88" height="31"></a>\n' +
+        '  <a href="https://horrorgifs.neocities.org"><img src="img/gifs/button-horrorgifs.gif" alt="The Horror GIF Necronomicon" width="88" height="31"></a>\n</p>\n\n' +
+        '<h2>Link to me!</h2>\n<img src="img/buttons/hollow-moon.svg" alt="The Hollow Moon" width="88" height="31">\n' +
+        '<p>Copy this onto your site:</p>\n' +
+        '<textarea readonly rows="3" cols="50"><a href="https://YOURSITE.neocities.org"><img src="https://YOURSITE.neocities.org/img/buttons/hollow-moon.svg" alt="The Hollow Moon"></a></textarea>\n'),
+      victory: 'Your button clicks into place on the wall among the others, and it glows. Somewhere across the graveyard, another wall lights up with a copy of it.'
     },
 
     {
@@ -1403,6 +2119,239 @@
       victory: 'Your title begins to breathe, dimming and brightening like a candle in a draught. The links shiver when you pass.'
     },
 
+    {
+      id: 'scrollbox',
+      act: 'skin',
+      requires: ['coffin'],
+      title: 'The Scrollbox Sarcophagus',
+      relic: { top: 'OVERFLOW:', bottom: 'AUTO', bg: '#1c1326', fg: '#9ff0e0' },
+      story: '<p>Your list of updates has grown so long it\'s spilling out of the crypt and down the hill.</p>' +
+        '<p><em>"Seal it in a sarcophagus,"</em> Wisp says. <em>"A box with a fixed size and its own little scrollbar. Every sidebar had one: updates, a mood log, a blogroll. And in 2001 you could colour the scrollbar, so everybody did."</em></p>',
+      lesson: '<p>Give a box a ' + c('height') + ' and it stops growing to fit its contents. What happens to the words that don\'t fit is up to ' + c('overflow') + ':</p>' +
+        spell('#updates {\n  height: 180px;\n  overflow-y: auto;\n}') +
+        '<ul><li>' + c('visible') + ' (the default): the words spill out over whatever is below.</li>' +
+        '<li>' + c('hidden') + ': they\'re cut off, and nobody can ever reach them.</li>' +
+        '<li>' + c('scroll') + ': there\'s always a scrollbar, even when nothing needs scrolling.</li>' +
+        '<li>' + c('auto') + ': a scrollbar appears only when it\'s needed. This is usually the one you want.</li></ul>' +
+        '<p>' + c('overflow-y') + ' is just the up-and-down direction. ' + c('overflow') + ' sets both.</p>' +
+        '<h3>Scrollbar colours</h3>' +
+        spell('#updates {\n  scrollbar-color: #6e4f8a #140d1c;   /* the handle, then the track */\n  scrollbar-width: thin;\n}') +
+        '<h3>Old-fashioned borders</h3>' +
+        '<p>Besides ' + c('solid') + ', ' + c('dashed') + ' and ' + c('double') + ', borders come in four 3D styles that look like the buttons of old computers: ' + c('ridge') + ', ' + c('groove') + ', ' + c('inset') + ' and ' + c('outset') + '. Thick ones look best: ' + c('border: 4px ridge #6e4f8a;') + '.</p>' +
+        '<p class="aside-note">Internet Explorer had its own properties like ' + c('scrollbar-face-color') + ', and old Chrome and Safari used ' + c('::-webkit-scrollbar') + '. You\'ll see both in old tutorials. ' + c('scrollbar-color') + ' is the one that works now.</p>',
+      objectives: [
+        {
+          text: c('#updates') + ' has a fixed height: between 80 and 220 pixels tall',
+          check: function (t) {
+            var box = t.q('#updates');
+            if (!box) return 'Keep the <div id="updates"> in your HTML.';
+            var h = Math.round(parseFloat(t.css(box, 'height')));   // the height itself, as written (padding and border not counted)
+            if (h > 220) return '#updates is ' + h + 'px tall, stretching to fit everything. Give it a height, like height: 180px;';
+            return h >= 80 || '#updates is only ' + h + 'px tall. Make it at least 80px, so a few updates fit.';
+          }
+        },
+        {
+          text: 'The updates that don\'t fit can be scrolled to, not spilled or cut off',
+          check: function (t) {
+            var box = t.q('#updates');
+            if (!box) return 'Keep the <div id="updates"> in your HTML.';
+            var o = t.css(box, 'overflow-y');
+            if (o === 'hidden' || o === 'clip') return 'The older updates are buried alive: nobody can reach them. Use overflow-y: auto; instead of hidden.';
+            if (o !== 'auto' && o !== 'scroll') return 'The updates spill out of the box. Add overflow-y: auto;';
+            return box.scrollHeight > box.clientHeight || 'It can scroll, but everything fits, so there\'s nothing to scroll. Make the box shorter.';
+          }
+        },
+        {
+          text: 'The scrollbar wears your colours (' + c('scrollbar-color') + ')',
+          check: function (t) {
+            var box = t.q('#updates');
+            if (!box) return 'Keep the <div id="updates"> in your HTML.';
+            var hint = 'The scrollbar is still the browser\'s grey. Add scrollbar-color: #6e4f8a #140d1c; (the handle, then the track).';
+            if (t.win.CSS && t.win.CSS.supports('scrollbar-color', 'red blue')) {
+              var v = t.css(box, 'scrollbar-color');
+              return (!!v && v !== 'auto') || hint;
+            }
+            return /scrollbar-color\s*:\s*[^;}\s]/.test(t.code) || hint;   // (browsers that can't colour scrollbars)
+          }
+        },
+        {
+          text: 'An old-fashioned 3D border: ' + c('ridge') + ', ' + c('groove') + ', ' + c('inset') + ' or ' + c('outset'),
+          check: function (t) {
+            var box = t.q('#updates');
+            if (!box) return 'Keep the <div id="updates"> in your HTML.';
+            var style = t.css(box, 'border-top-style');
+            if (!/^(ridge|groove|inset|outset)$/.test(style)) return 'Give #updates a 3D border, like border: 4px ridge #6e4f8a;';
+            return parseFloat(t.css(box, 'border-top-width')) >= 2 || 'The 3D look only shows on thick borders. Make it at least 2px wide.';
+          }
+        }
+      ],
+      hints: [
+        'Everything goes in one ' + c('#updates { }') + ' rule: height, overflow-y, scrollbar-color and border.',
+        'A little ' + c('padding') + ' stops the updates touching the walls of the box.'
+      ],
+      starter: page({ title: 'Updates from Beyond', head: FONTS, css: UPDATES_START_CSS, body: UPDATES_BODY }),
+      solution: page({ title: 'Updates from Beyond', head: FONTS, css: UPDATES_CSS, body: UPDATES_BODY }),
+      victory: 'The updates fold neatly into their stone box, and a slim purple scrollbar rises up its side. Wisp scrolls it up and down, just for the feeling.'
+    },
+
+    {
+      id: 'stamps',
+      act: 'skin',
+      requires: ['coffin'],
+      title: 'Stamps & Floats',
+      relic: { top: 'FLOAT:', bottom: 'LEFT', bg: '#3a2a10', fg: '#ffcf8a' },
+      story: '<p>Your about page is a stack of things, one on top of another: a portrait, then some words, then your stamps. It reads like a shopping list.</p>' +
+        '<p><em>"Let the words flow around the portrait,"</em> Wisp says, <em>"like in a newspaper. And those stamps: they\'re like 88×31 buttons, but for saying what you love. Give them proper edges, with holes, like real ones."</em></p>',
+      lesson: '<h3>Floats</h3>' +
+        '<p>' + c('float') + ' pushes an element to one side and lets the text that follows flow around it:</p>' +
+        spell('#keeper {\n  float: left;\n  margin: 0 16px 8px 0;   /* top, right, bottom, left */\n}') +
+        '<p>The margin keeps the words from touching the picture. Put it on the side that faces the text: the right for ' + c('float: left') + ', the left for ' + c('float: right') + '.</p>' +
+        '<h3>Clearing</h3>' +
+        '<p>A float keeps pushing <em>everything</em> after it aside, even things that should start on a fresh line below. ' + c('clear') + ' says "don\'t sit beside any floats, go underneath them":</p>' +
+        spell('#stamps {\n  clear: both;\n}') +
+        '<h3>Perforated edges</h3>' +
+        '<p>A ' + c('dotted') + ' border looks just like the holes around a postage stamp:</p>' +
+        spell('#stamps img {\n  border: 3px dotted #e8dcc0;\n}') +
+        '<p class="aside-note">Before flexbox, whole layouts were built out of floats: sidebars, columns, galleries, and a lot of clearing up afterwards. Today, use floats for what they were made for, which is wrapping words around a picture.</p>',
+      objectives: [
+        {
+          text: 'The portrait ' + c('#keeper') + ' floats, so the words wrap beside it',
+          check: function (t) {
+            var keeper = t.q('#keeper');
+            if (!keeper) return 'Keep the <img id="keeper"> in your HTML.';
+            return t.css(keeper, 'float') !== 'none' || 'The portrait still sits on its own line. Give #keeper float: left;';
+          }
+        },
+        {
+          text: 'At least 8px of space between the portrait and the words',
+          check: function (t) {
+            var keeper = t.q('#keeper');
+            if (!keeper) return 'Keep the <img id="keeper"> in your HTML.';
+            var side = t.css(keeper, 'float') === 'right' ? 'left' : 'right';
+            return parseFloat(t.css(keeper, 'margin-' + side)) >= 8 || 'The words are pressed against the portrait. Give #keeper some margin-' + side + ', like 16px.';
+          }
+        },
+        {
+          text: 'The stamps (' + c('#stamps') + ') start below the portrait, not beside it',
+          check: function (t) {
+            var keeper = t.q('#keeper');
+            var stamps = t.q('#stamps');
+            if (!keeper || !stamps) return 'Keep #keeper and the <section id="stamps"> in your HTML.';
+            return stamps.getBoundingClientRect().top >= keeper.getBoundingClientRect().bottom - 1 ||
+              'The stamps have crept up beside the portrait. Give #stamps clear: both;';
+          }
+        },
+        {
+          text: 'Every stamp has a perforated edge: a ' + c('dotted') + ' or ' + c('dashed') + ' border',
+          check: function (t) {
+            var imgs = t.qa('#stamps img');
+            if (!imgs.length) return 'Where did the stamps go?';
+            var plain = imgs.filter(function (img) {
+              return !/^(dotted|dashed)$/.test(t.css(img, 'border-top-style')) || parseFloat(t.css(img, 'border-top-width')) < 2;
+            });
+            return !plain.length || 'Give #stamps img a border at least 2px wide and dotted, like border: 3px dotted #e8dcc0;';
+          }
+        }
+      ],
+      hints: [
+        'Three rules: ' + c('#keeper') + ' (float and margin), ' + c('#stamps') + ' (clear), and ' + c('#stamps img') + ' (border).',
+        'With ' + c('margin: 0 16px 8px 0;') + ' the four numbers go round clockwise from the top: top, right, bottom, left.'
+      ],
+      starter: page({ title: 'About the Keeper', head: FONTS, css: css(ARTS_BASE, ROOM_MAIN, '\n    /* Float the keeper, clear the stamps, perforate their edges */\n'), body: STAMPS_BODY }),
+      solution: page({ title: 'About the Keeper', head: FONTS, css: STAMPS_CSS, body: STAMPS_BODY }),
+      victory: 'The words curl round the little ghost like ivy round a headstone, and the stamps line up underneath with their edges all perforated. The ghost waves.'
+    },
+
+    {
+      id: 'marquee',
+      act: 'skin',
+      requires: ['hover'],
+      title: 'The Scrolling Epitaph',
+      relic: { top: '<MARQUEE>', bottom: 'R.I.P.', bg: '#000000', fg: '#ff6b81' },
+      story: '<p>Across the top of a tomb, words are sliding slowly sideways, forever. They have been doing it since 1996.</p>' +
+        '<p><em>"The marquee,"</em> Wisp says, taking off an imaginary hat. <em>"The ' + c('<marquee>') + ' tag. The rules of HTML gave up on it years ago, and it\'s time it was laid to rest. But we can raise it again, properly, in CSS, with a way to make it hold still."</em></p>',
+      lesson: '<p>A CSS marquee is a window with a strip of words sliding behind it. The window is the outer box:</p>' +
+        spell('<div class="epitaph">\n  <span>Here lies &lt;marquee&gt;...</span>\n</div>') +
+        spell('.epitaph {\n  overflow: hidden;      /* only show what\'s inside the window */\n  white-space: nowrap;   /* keep the words on one long line */\n}') +
+        '<p>The strip is the span inside. It starts just off the right edge and slides left until it has gone completely:</p>' +
+        spell('.epitaph span {\n  display: inline-block;\n  padding-left: 100%;    /* start just off the right edge */\n  animation: scroll 15s linear infinite;\n}\n\n@keyframes scroll {\n  to { transform: translateX(-100%); }\n}') +
+        '<ul><li>' + c('transform: translateX(...)') + ' slides an element sideways without disturbing anything around it. ' + c('-100%') + ' means its own full width to the left.</li>' +
+        '<li>' + c('linear') + ' keeps the speed steady, and ' + c('infinite') + ' repeats it forever.</li>' +
+        '<li>Spans are <em>inline</em>, and inline things can\'t be transformed, which is why it needs ' + c('display: inline-block') + '.</li></ul>' +
+        '<h3>Manners</h3>' +
+        '<p>Moving words are hard to read. Let visitors stop them by hovering, and stop them completely for anyone who asked their computer for less motion:</p>' +
+        spell('.epitaph:hover span {\n  animation-play-state: paused;\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .epitaph span {\n    animation: none;\n    padding-left: 0;\n  }\n}'),
+      objectives: [
+        {
+          text: 'The ' + c('<marquee>') + ' is laid to rest, and ' + c('.epitaph') + ' holds its words',
+          check: function (t) {
+            if (t.q('marquee')) return 'The old <marquee> is still there. Replace it with <div class="epitaph"><span>...</span></div>.';
+            var box = t.q('.epitaph');
+            if (!box) return 'No element with class="epitaph" yet.';
+            return !!t.text(box) || '.epitaph is empty. Move the words of the epitaph inside it.';
+          }
+        },
+        {
+          text: c('.epitaph') + ' keeps the words on one line and hides what doesn\'t fit',
+          check: function (t) {
+            var box = t.q('.epitaph');
+            if (!box) return 'No element with class="epitaph" yet.';
+            if (!/^(hidden|clip)$/.test(t.css(box, 'overflow-x'))) return 'The words spill out of the window. Give .epitaph overflow: hidden;';
+            return t.css(box, 'white-space') === 'nowrap' || t.css(box, 'text-wrap-mode') === 'nowrap' ||
+              'The words wrap onto several lines. Give .epitaph white-space: nowrap;';
+          }
+        },
+        {
+          text: 'The words slide forever: an ' + c('infinite') + ' animation whose ' + c('@keyframes') + ' use ' + c('transform'),
+          check: async function (t) {
+            await withMotion(t, false);   // (on a computer that asks for less motion, the epitaph rightly holds still)
+            var box = t.q('.epitaph');
+            if (!box) return 'No element with class="epitaph" yet.';
+            var names = t.keyframeNames();
+            var found = [];
+            [box].concat(Array.prototype.slice.call(box.querySelectorAll('*'))).forEach(function (el) {
+              animations(t, el).forEach(function (a) {
+                if (names.indexOf(a.name) !== -1) found.push({ el: el, name: a.name, count: a.count });
+              });
+            });
+            if (!found.length) return 'Nothing in .epitaph is animated yet. Give its span animation: scroll 15s linear infinite; and write @keyframes scroll.';
+            var sliding = found.filter(function (a) { return /transform/.test(keyframesText(t, a.name)); })[0];
+            if (!sliding) return 'Your @keyframes ' + found[0].name + ' doesn\'t move anything. Use transform: translateX(-100%); in it.';
+            if (t.css(sliding.el, 'display') === 'inline') return 'The animation is there, but spans can\'t be transformed. Give the span display: inline-block;';
+            return sliding.count === 'infinite' || 'It slides once and stops. Add infinite to the animation.';
+          }
+        },
+        {
+          text: 'Hovering over the epitaph pauses it',
+          check: function (t) {
+            var pause = t.rules().some(function (r) {
+              return r.selectorText && /:hover/.test(r.selectorText) && r.style.getPropertyValue('animation-play-state') === 'paused';
+            });
+            return pause || 'Add a rule like .epitaph:hover span { animation-play-state: paused; }';
+          }
+        },
+        {
+          text: 'It holds still for visitors who ask for less motion',
+          check: async function (t) {
+            await withMotion(t, true);
+            var box = t.q('.epitaph');
+            if (!box) return 'No element with class="epitaph" yet.';
+            var moving = [box].concat(Array.prototype.slice.call(box.querySelectorAll('*'))).some(function (el) {
+              return animations(t, el).length && t.layers(t.css(el, 'animation-play-state')).some(function (s) { return s !== 'paused'; });
+            });
+            return !moving || 'Add @media (prefers-reduced-motion: reduce) { .epitaph span { animation: none; } }';
+          }
+        }
+      ],
+      hints: [
+        'Start with the HTML: swap ' + c('<marquee>') + ' and ' + c('</marquee>') + ' for ' + c('<div class="epitaph"><span>') + ' and ' + c('</span></div>') + '.',
+        'Then the window (' + c('.epitaph') + '), then the strip (' + c('.epitaph span') + ') with its ' + c('@keyframes') + ', then the manners.'
+      ],
+      starter: page({ title: 'The Scrolling Epitaph', head: FONTS, css: css(ARTS_BASE, ROOM_MAIN, '\n    /* Raise the epitaph again in CSS */\n'), body: EPITAPH_BODY(false) }),
+      solution: page({ title: 'The Scrolling Epitaph', head: FONTS, css: EPITAPH_CSS, body: EPITAPH_BODY(true) }),
+      victory: 'The old tag sinks into the earth with a sigh. A moment later the words rise again, sliding smoothly across the tomb, and they hold still when you look at them.'
+    },
+
     // ==================== ACT III: THE SPIRIT (JS / jQuery) ====================
 
     {
@@ -1683,6 +2632,284 @@
       ],
       hollowMoon: true,
       victory: 'The digits shudder, stop, and click forwards: 1. You leave and come back: 2. "It remembers you," Wisp says, and sounds a little jealous.'
+    },
+
+    {
+      id: 'guestbook',
+      act: 'spirit',
+      requires: ['knock'],
+      title: 'Sign the Guestbook',
+      relic: { top: 'SIGN MY', bottom: 'GUESTBOOK', bg: '#2a1238', fg: '#ffd0f0' },
+      story: '<p>By the crypt door stands a lectern with a fat, empty book on it, and a quill that keeps trying to write by itself.</p>' +
+        '<p><em>"The guestbook,"</em> Wisp says. <em>"Visitors sign it to say they were here. It\'s the nicest thing on any homepage. It\'s also where the spammers go, so we build it carefully: nobody gets to write HTML into your page."</em></p>',
+      lesson: '<h3>A form</h3>' +
+        spell('<form id="sign">\n  <label for="name">Your name</label>\n  <input id="name" type="text">\n\n  <label for="message">Your message</label>\n  <textarea id="message" rows="3"></textarea>\n\n  <button type="submit">Sign the guestbook</button>\n</form>') +
+        '<ul><li>' + c('<input type="text">') + ' is a one-line box, and ' + c('<textarea>') + ' is a box for longer writing.</li>' +
+        '<li>Every box needs a ' + c('<label>') + '. Its ' + c('for') + ' matches the box\'s ' + c('id') + ', so screen readers know what the box is for, and clicking the label puts the cursor in the box.</li>' +
+        '<li>Pressing the ' + c('type="submit"') + ' button (or Enter) <strong>submits</strong> the form.</li></ul>' +
+        '<h3>Catching it with jQuery</h3>' +
+        '<p>Left alone, submitting a form sends it off to a server and reloads the page. You don\'t have a server, so stop that first:</p>' +
+        spell('$("#sign").on("submit", function (event) {\n  event.preventDefault();          // don\'t reload the page\n\n  const name = $("#name").val().trim();\n  const message = $("#message").val().trim();\n  if (name === "" || message === "") {\n    return;                         // refuse empty signatures\n  }\n\n  const entry = $("<li>").text(name + ": " + message);\n  $("#entries").prepend(entry);\n});') +
+        '<ul><li>' + c('.val()') + ' reads what\'s in a box, and ' + c('.val("")') + ' empties it. ' + c('.trim()') + ' snips spaces off both ends.</li>' +
+        '<li>' + c('||') + ' means "or": the ' + c('if') + ' runs if <em>either</em> box is empty.</li>' +
+        '<li>' + c('$("<li>")') + ' makes a brand-new element. ' + c('.prepend()') + ' puts it first in the list, and ' + c('.append()') + ' puts it last.</li></ul>' +
+        '<h3>Words stay words</h3>' +
+        '<p>Build entries with ' + c('.text()') + ', <strong>never</strong> ' + c('.html()') + '. With ' + c('.html()') + ', a visitor who types ' + c('<script>') + ' or a giant ' + c('<img>') + ' into your guestbook puts it straight into your page. With ' + c('.text()') + ', their tags just show up as harmless letters.</p>' +
+        '<p class="aside-note">In this game, signatures vanish when the page reloads, because they only live in the page. A real guestbook keeps them on a server. For your own site, there are free guestbook services that will host one for you.</p>',
+      objectives: [
+        {
+          text: 'A ' + c('<form>') + ' with a name ' + c('<input>') + ', a message ' + c('<textarea>') + ' and a submit button, and every box has a ' + c('<label>'),
+          check: function (t) {
+            var form = t.q('form');
+            if (!form) return 'No <form> yet. Write it where the comment says.';
+            var nameBox = form.querySelector('input:not([type]), input[type="text"]');
+            if (!nameBox) return 'The form needs an <input type="text"> for the visitor\'s name.';
+            var messageBox = form.querySelector('textarea');
+            if (!messageBox) return 'The form needs a <textarea> for the message.';
+            if (!form.querySelector('button, input[type="submit"]')) return 'The form needs a button to sign with: <button type="submit">Sign</button>';
+            var bare = [nameBox, messageBox].filter(function (el) { return !el.labels || !el.labels.length; })[0];
+            return !bare || 'The <' + bare.tagName.toLowerCase() + '> has no label. Give it an id, then add <label for="that-id">...</label>.';
+          }
+        },
+        {
+          text: 'Signing adds a new entry to ' + c('#entries') + ', with the name and the message',
+          check: async function (t) {
+            await t.reload();
+            if (!t.q('#entries')) return 'Keep the <ul id="entries"> in your HTML.';
+            var before = t.qa('#entries li').length;
+            var r = await sign(t, 'Morrow', 'lovely crypt');
+            if (r !== true) return r;
+            var entries = t.qa('#entries li');
+            if (entries.length === before) return 'Nothing new appeared in #entries. Make a new <li> with $("<li>") and .prepend() it to #entries.';
+            return entries.some(function (li) { return /Morrow/.test(t.text(li)) && /lovely crypt/.test(t.text(li)); }) ||
+              'A new entry appeared, but it doesn\'t show both the name and the message.';
+          }
+        },
+        {
+          text: 'Signing doesn\'t reload the page (' + c('event.preventDefault()') + ')',
+          check: async function (t) {
+            await t.reload();
+            var r = await sign(t, 'Morrow', 'hello');
+            if (r !== true) return r;
+            var submitted = t.win.__wowSubmitted;
+            if (!submitted) return 'Pressing the button didn\'t submit the form. Is it a <button type="submit">, inside the <form>?';
+            return submitted.prevented || 'Signing would reload the page and lose everything. Call event.preventDefault(); first thing in your submit handler.';
+          }
+        },
+        {
+          text: 'Visitors\' words stay words: HTML in a signature is shown, not obeyed',
+          check: async function (t) {
+            await t.reload();
+            var r = await sign(t, '<b>Moth</b>', '<i>boo</i>');
+            if (r !== true) return r;
+            var entries = t.q('#entries');
+            if (!entries) return 'Keep the <ul id="entries"> in your HTML.';
+            if (entries.querySelector('b, i')) return 'A visitor just wrote HTML into your page! Build the entry with .text(), not .html(), so tags show as plain letters.';
+            return /<b>Moth<\/b>/.test(entries.textContent) || 'Signing as "<b>Moth</b>" should show exactly that, tags and all.';
+          }
+        },
+        {
+          text: 'Empty signatures are refused',
+          check: async function (t) {
+            await t.reload();
+            var before = t.qa('#entries li').length;
+            var r = await sign(t, '', '');
+            if (r !== true) return r;
+            if (t.qa('#entries li').length > before) return 'An empty signature got in. Return early if (name === "" || message === "").';
+            await sign(t, 'Morrow', '   ');
+            return t.qa('#entries li').length === before || 'A signature with no message got in. Refuse it when either box is empty (after .trim()).';
+          }
+        }
+      ],
+      hints: [
+        'Build the form first and check it looks right in the mirror. Then write the submit handler.',
+        'Inside the handler: prevent the reload, read both boxes, refuse empty ones, make the ' + c('<li>') + ' with ' + c('.text()') + ', and prepend it.',
+        'If nothing happens at all, check the ' + c('id') + ' in ' + c('$("#sign")') + ' matches the ' + c('id') + ' on your ' + c('<form>') + '.'
+      ],
+      starter: page({ title: 'The Guestbook', head: FONTS, css: GUESTBOOK_CSS,
+        body: GUESTBOOK_BODY('<!-- Your form goes here: a name, a message, and a button to sign with -->',
+          '    // When #sign is submitted: stop the reload, read the name and the message,\n' +
+          '    // refuse empty ones, and add a new <li> to #entries. Then clear the boxes.\n\n') }),
+      solution: page({ title: 'The Guestbook', head: FONTS, css: GUESTBOOK_CSS, body: GUESTBOOK_BODY(GUESTBOOK_FORM, GUESTBOOK_JS) }),
+      victory: 'Your name appears at the top of the book in spidery ink. Wisp signs underneath, very slowly: "wisp: 10/10 would haunt again".'
+    },
+
+    {
+      id: 'webring',
+      act: 'spirit',
+      requires: ['skull'],
+      title: 'The Webring',
+      relic: { top: '« PREV', bottom: 'NEXT »', bg: '#0f2416', fg: '#c9f5b0' },
+      story: '<p>A ring of standing stones circles the graveyard. Each stone has a homepage\'s name on it, and a faint path runs from each one to the next.</p>' +
+        '<p><em>"A webring,"</em> Wisp says. <em>"Sites about the same thing joined hands in a circle. At the bottom of each page was a little box: previous, random, next. You could walk the whole ring, and the last site led back to the first."</em></p>',
+      lesson: '<p>The ring is an array, and the site you\'re on is an index:</p>' +
+        spell('const members = ["The Hollow Moon", "Moth Parlour", "Raven Radio", "The Bone Orchard", "Cobweb Corner"];\nlet here = 0;') +
+        '<h3>Your own functions</h3>' +
+        '<p>Three buttons will all need to show the current member. Instead of writing that three times, give it a name:</p>' +
+        spell('function show() {\n  $("#member").text(members[here]);\n}') +
+        '<p>Now ' + c('show();') + ' runs it, from anywhere, as often as you like.</p>' +
+        '<h3>Going round</h3>' +
+        '<p>' + c('here + 1') + ' works until the end of the ring, and then ' + c('members[5]') + ' is ' + c('undefined') + '. Join the ends with ' + c('%') + ', the <strong>remainder</strong>: what\'s left over after dividing. ' + c('7 % 5') + ' is 2, and ' + c('5 % 5') + ' is 0.</p>' +
+        spell('here = (here + 1) % members.length;   // 0, 1, 2, 3, 4, 0, 1, ...') +
+        '<p>Going backwards has a catch: in JavaScript ' + c('-1 % 5') + ' is still ' + c('-1') + '. Add the length first, so the number never goes below zero:</p>' +
+        spell('here = (here - 1 + members.length) % members.length;   // 0 goes to 4') +
+        '<p>And ' + c('random') + ' picks any index, just like the fortune-telling skull.</p>' +
+        '<p class="aside-note">On a real webring each member is a web address, and the buttons are links. With jQuery you can point a link somewhere new: ' + c('$("#visit").attr("href", address);') + '. Webrings are having a revival, so look for one about something you love and ask to join.</p>',
+      objectives: [
+        {
+          text: c('#next') + ' moves to another member',
+          check: async function (t) {
+            await t.reload();
+            if (!t.q('#next') || !t.q('#member')) return 'Keep the #next button and the #member paragraph in your HTML.';
+            var start = t.text('#member');
+            await t.click('#next');
+            var name = t.text('#member');
+            if (lost(name)) return 'After next, #member says "' + name + '". Is here a valid index of members?';
+            return name !== start || 'Clicking next doesn\'t change #member. Add 1 to here, then show(); the member.';
+          }
+        },
+        {
+          text: 'Next goes all the way round and back to the start',
+          check: async function (t) {
+            if (!t.q('#next') || !t.q('#member')) return 'Keep the #next button and the #member paragraph in your HTML.';
+            var tour = await ringTour(t);
+            if (tour.names.some(lost)) return 'Next walked off the end of the ring into "undefined". Wrap round with here = (here + 1) % members.length;';
+            if (!tour.back) return 'Thirty clicks of next and the ring never came back to the start. Wrap round with % members.length.';
+            return tour.names.length >= 4 || 'A ring needs at least four members. Yours has ' + tour.names.length + '.';
+          }
+        },
+        {
+          text: c('#prev') + ' goes back, and from the start it wraps round to the last member',
+          check: async function (t) {
+            if (!t.q('#prev')) return 'Keep the #prev button in your HTML.';
+            var tour = await ringTour(t);
+            if (!tour.back || tour.names.length < 2) return 'Get next going all the way round first.';
+            await t.reload();
+            await t.click('#next');
+            await t.click('#prev');
+            if (t.text('#member') !== tour.names[0]) return 'Next then prev should come back to "' + tour.names[0] + '", but #member says "' + t.text('#member') + '".';
+            await t.click('#prev');
+            var name = t.text('#member');
+            if (lost(name) || name === tour.names[0]) return 'From the start, prev goes nowhere: -1 % 5 is still -1, and there\'s no members[-1]. Use (here - 1 + members.length) % members.length.';
+            var last = tour.names[tour.names.length - 1];
+            return name === last || 'From the start, prev should wrap round to the last member, "' + last + '", but #member says "' + name + '".';
+          }
+        },
+        {
+          text: c('#random') + ' jumps to a member at random',
+          check: async function (t) {
+            if (!t.q('#random')) return 'Keep the #random button in your HTML.';
+            var tour = await ringTour(t);
+            var seen = {};
+            for (var i = 0; i < 40; i++) {
+              await t.click('#random', 0);
+              var name = t.text('#member');
+              if (lost(name)) return 'Random landed on "' + name + '". Pick with Math.floor(Math.random() * members.length).';
+              if (tour.back && tour.names.indexOf(name) === -1) return 'Random landed on "' + name + '", which isn\'t one of the members.';
+              seen[name] = true;
+            }
+            var n = Object.keys(seen).length;
+            return n >= 3 || 'After 40 clicks, random only visited ' + n + ' member' + (n === 1 ? '' : 's') + '. Pick a new index with Math.random() each time.';
+          }
+        }
+      ],
+      hints: [
+        'Write ' + c('show()') + ' first, then ' + c('#next') + ' (add one, wrap, show). Prev and random are the same shape.',
+        'Each click handler changes ' + c('here') + ' and then calls ' + c('show();') + '. Don\'t make a new ' + c('let here') + ' inside a handler, or the ring forgets where it is.'
+      ],
+      starter: page({ title: 'The Restless Ring', head: FONTS, css: WEBRING_CSS,
+        body: WEBRING_BODY(WEBRING_MEMBERS + '\n' +
+          '    // next: one step forward, and back to the first member after the last one.\n' +
+          '    // prev: one step back, and round to the last member from the first one.\n' +
+          '    // random: jump to any member.\n' +
+          '    // Each time, show members[here] in #member.\n\n') }),
+      solution: page({ title: 'The Restless Ring', head: FONTS, css: WEBRING_CSS, body: WEBRING_BODY(WEBRING_JS) }),
+      victory: 'You step from stone to stone, all the way round, and arrive back at your own. The ring hums. Your name is carved on the next stone along.'
+    },
+
+    {
+      id: 'clock',
+      act: 'spirit',
+      requires: ['skull'],
+      title: 'The Clock Tower',
+      relic: { top: 'NEW DATE()', bottom: 'TICK TOCK', bg: '#10141f', fg: '#bfe0ff' },
+      story: '<p>The old clock tower has stopped at a quarter to midnight. Its hands haven\'t moved in twenty years.</p>' +
+        '<p><em>"Homepages loved telling the time,"</em> Wisp says. <em>"A little clock in the corner. \'This site has been online for 2,113 days.\' A countdown to Halloween. Let\'s start the tower again."</em></p>',
+      lesson: '<h3>Dates</h3>' +
+        spell('const now = new Date();                 // right now\nconst born = new Date(2004, 9, 31);     // 31 October 2004\n\nnow.toLocaleTimeString()   // "23:45:12", in the visitor\'s own style\nnow.getFullYear()          // 2026') +
+        '<p>Careful: months count from 0, like array indexes. January is 0, so October is 9.</p>' +
+        '<h3>Counting days</h3>' +
+        '<p>Take one date from another and you get the <strong>milliseconds</strong> between them. Divide by the milliseconds in a day to get days:</p>' +
+        spell('const DAY = 1000 * 60 * 60 * 24;\nconst days = Math.floor((now - born) / DAY);') +
+        '<p>You can compare dates with ' + c('<') + ' and ' + c('>') + ' too: earlier dates are smaller. That\'s how you tell whether this year\'s Halloween has already been.</p>' +
+        '<p>One trap: ' + c('new Date(2026, 9, 31)') + ' is <em>midnight</em> at the start of Halloween, so by breakfast on the day itself it\'s already "in the past". For counting whole days, compare midnight with midnight:</p>' +
+        spell('const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());   // midnight this morning') +
+        '<p>Then ' + c('Math.round((halloween - today) / DAY)') + ' is a whole number of days, and 0 on Halloween. (' + c('round') + ', because the clocks changing for summer time makes some days an hour short or long.)</p>' +
+        '<h3>Ticking</h3>' +
+        '<p>Write the clock as a function of your own, then ask the browser to run it every second with ' + c('setInterval') + ':</p>' +
+        spell('function tick() {\n  $("#clock").text(new Date().toLocaleTimeString());\n}\ntick();                    // once now...\nsetInterval(tick, 1000);   // ...and every 1000 milliseconds after') +
+        '<p>' + c('setInterval') + ' waits a whole second before its first tick, so call ' + c('tick()') + ' yourself first. Otherwise the clock is blank for a moment.</p>',
+      objectives: [
+        {
+          text: c('#clock') + ' shows the time as soon as the page opens',
+          check: function (t) {
+            if (!t.q('#clock')) return 'Keep the <span id="clock"> in your HTML.';
+            var shown = t.text('#clock');
+            if (shown === t.text(t.static.querySelector('#clock'))) return '#clock still says "' + shown + '". Show the time with new Date().toLocaleTimeString(), and call tick() once straight away.';
+            return /\d{1,2}[:.]\d{2}/.test(shown) || '#clock says "' + shown + '", which doesn\'t look like a time. Try new Date().toLocaleTimeString().';
+          }
+        },
+        {
+          text: 'The clock ticks: it changes every second',
+          check: async function (t) {
+            if (!t.q('#clock')) return 'Keep the <span id="clock"> in your HTML.';
+            var first = t.text('#clock');
+            await t.wait(1100);
+            var second = t.text('#clock');
+            await t.wait(1100);
+            var third = t.text('#clock');
+            if (second === first) return 'The clock has stopped. Run your tick function every second with setInterval(tick, 1000);';
+            return third !== second || 'The clock ticked once, then stopped. setTimeout runs only once; setInterval keeps going.';
+          }
+        },
+        {
+          text: c('#haunted') + ' shows how many days have passed since 31 October 2004',
+          check: function (t) {
+            if (!t.q('#haunted')) return 'Keep the <span id="haunted"> in your HTML.';
+            var n = numberIn(t, '#haunted');
+            if (n === null) return '#haunted still says "' + t.text('#haunted') + '". Show Math.floor((now - born) / DAY) in it.';
+            var days = (new t.win.Date() - new t.win.Date(2004, 9, 31)) / 86400000;
+            if (Math.abs(n - days) <= 1) return true;
+            if (Math.abs(n - days * 86400000) < 86400000 * 2) return 'That\'s milliseconds, not days. Divide by DAY.';
+            return 'It\'s been about ' + Math.floor(days) + ' days, but #haunted says ' + n + '. Is born 31 October 2004? Months count from 0, so October is 9.';
+          }
+        },
+        {
+          text: c('#halloween') + ' counts the days until the next Halloween',
+          check: function (t) {
+            if (!t.q('#halloween')) return 'Keep the <span id="halloween"> in your HTML.';
+            var n = numberIn(t, '#halloween');
+            if (n === null) return '#halloween still says "' + t.text('#halloween') + '". Count the days from now until 31 October.';
+            // Whole days from midnight today to the next 31 October (0 on the day), by the page's own clock.
+            var now = new t.win.Date();
+            var today = new t.win.Date(now.getFullYear(), now.getMonth(), now.getDate());
+            var next = new t.win.Date(today.getFullYear(), 9, 31);
+            if (next < today) next = new t.win.Date(today.getFullYear() + 1, 9, 31);
+            var days = Math.round((next - today) / 86400000);
+            if (Math.abs(n - days) <= 1) return true;
+            if (n < 0) return 'A negative countdown: this year\'s Halloween has already been. If it\'s in the past, count to next year\'s instead.';
+            if (days === 0) return 'It\'s Halloween today, so #halloween should say 0, but it says ' + n + '. Compare Halloween with midnight this morning, not with right now.';
+            return 'The next Halloween is ' + days + ' days away, but #halloween says ' + n + '.';
+          }
+        }
+      ],
+      hints: [
+        'Get the clock going first: the ' + c('tick') + ' function, one ' + c('tick();') + ' and one ' + c('setInterval') + '.',
+        'For Halloween: make ' + c('today') + ' (midnight this morning) and ' + c('new Date(today.getFullYear(), 9, 31)') + '. If Halloween is ' + c('<') + ' today, make next year\'s instead, with ' + c('today.getFullYear() + 1') + '.'
+      ],
+      starter: page({ title: 'The Clock Tower', head: FONTS, css: CLOCK_CSS, body: CLOCK_BODY(CLOCK_START_JS) }),
+      solution: page({ title: 'The Clock Tower', head: FONTS, css: CLOCK_CSS, body: CLOCK_BODY(CLOCK_JS) }),
+      victory: 'With a grinding of old gears, the hands of the tower jerk forwards and start to move. Bats pour out of the belfry. "Tick," says Wisp happily. "Tock."'
     },
 
     {
@@ -2108,6 +3335,224 @@
       starter: page({ title: 'The Bell Tower', head: FONTS, css: ARTS_BASE.replace(/^\n/, ''), body: BELLS_BODY() }),
       solution: page({ title: 'The Bell Tower', head: FONTS, css: ARTS_BASE.replace(/^\n/, ''), body: BELLS_BODY(BELLS_JS) }),
       victory: 'BONG. The bell rolls out over the graveyard, not too loud, and a hundred bats lift from the trees. Then, at a touch, silence. "Perfect manners," Wisp whispers.'
+    },
+
+    {
+      id: 'trail',
+      act: 'arts',
+      requires: ['knock', 'hover'],
+      title: 'Trail of Wisps',
+      relic: { top: 'MOUSE', bottom: 'TRAIL', bg: '#05030a', fg: '#f2c14e' },
+      story: '<p>As you walk through this room, tiny green lights drift up from your footsteps and fade.</p>' +
+        '<p><em>"My cousins,"</em> Wisp says fondly. <em>"On the old web, the cursor dragged a trail behind it: sparkles, stars, little bats. It was everywhere. Make one, but make it well: it must never get in the way of a click, it has to clean up after itself, and it stays away from anyone who\'s asked for less motion."</em></p>',
+      lesson: '<h3>Following the mouse</h3>' +
+        spell('$(document).on("mousemove", function (event) {\n  console.log(event.pageX, event.pageY);\n});') +
+        '<p>' + c('mousemove') + ' fires every time the mouse moves, many times a second. ' + c('event.pageX') + ' and ' + c('event.pageY') + ' say where it is, in pixels from the top-left corner of the page.</p>' +
+        '<h3>Making sparks</h3>' +
+        spell('const spark = $("<span class=\'spark\'>✦</span>");\nspark.css({ left: event.pageX, top: event.pageY });\nspark.appendTo("body");') +
+        '<p>' + c('left') + ' and ' + c('top') + ' only work on a positioned element, so give ' + c('.spark') + ' ' + c('position: absolute;') + '. That lifts it out of the page, to sit exactly where you put it.</p>' +
+        '<h3>Getting out of the way</h3>' +
+        '<ul><li>' + c('pointer-events: none;') + ' makes an element invisible to the mouse. Without it, a spark under the cursor swallows the click meant for the link beneath.</li>' +
+        '<li>A ' + c('@keyframes') + ' animation with ' + c('forwards') + ' can fade it to ' + c('opacity: 0') + ' and leave it there.</li>' +
+        '<li>A faded spark is still on the page. After a thousand moves, that\'s a thousand invisible spans. Remove each one when it\'s done:</li></ul>' +
+        spell('setTimeout(function () {\n  spark.remove();\n}, 1000);   // once, after 1000 milliseconds') +
+        '<h3>Less motion</h3>' +
+        '<p>JavaScript can ask the same question as CSS\'s ' + c('@media') + ':</p>' +
+        spell('const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;') +
+        '<p>' + c('calm') + ' is ' + c('true') + ' for visitors who asked for less motion. Leave their mouse alone.</p>',
+      objectives: [
+        {
+          text: 'Moving the mouse leaves ' + c('.spark') + 's behind',
+          check: async function (t) {
+            await withMotion(t, false);
+            [[100, 100], [140, 120], [180, 140], [220, 160]].forEach(function (p) { move(t, p[0], p[1]); });
+            await t.wait(40);
+            return t.qa('.spark').length > 0 || 'No sparks yet. Listen with $(document).on("mousemove", ...) and add a <span class="spark"> to the body each time.';
+          }
+        },
+        {
+          text: 'Each spark appears where the mouse is',
+          check: async function (t) {
+            await withMotion(t, false);
+            move(t, 300, 200);
+            await t.wait(40);
+            var spark = t.qa('.spark').pop();
+            if (!spark) return 'No sparks yet.';
+            if (!/^(absolute|fixed)$/.test(t.css(spark, 'position'))) return 'The sparks just sit in the page. Give .spark position: absolute; so left and top can place it.';
+            var r = spark.getBoundingClientRect();
+            if (Math.abs(r.left - 300) <= 40 && Math.abs(r.top - 200) <= 40) return true;
+            return 'The mouse was at 300, 200, but the spark appeared at ' + Math.round(r.left) + ', ' + Math.round(r.top) + '. Set its left and top from event.pageX and event.pageY.';
+          }
+        },
+        {
+          text: 'Sparks never block a click (' + c('pointer-events: none') + ')',
+          check: async function (t) {
+            await withMotion(t, false);
+            move(t, 300, 200);
+            await t.wait(40);
+            var spark = t.qa('.spark').pop();
+            if (!spark) return 'No sparks yet.';
+            return t.css(spark, 'pointer-events') === 'none' || 'A spark under the cursor swallows clicks meant for links. Give .spark pointer-events: none;';
+          }
+        },
+        {
+          text: 'Sparks fade with a CSS animation',
+          check: async function (t) {
+            await withMotion(t, false);
+            move(t, 300, 200);
+            await t.wait(40);
+            var spark = t.qa('.spark').pop();
+            if (!spark) return 'No sparks yet.';
+            var names = t.keyframeNames();
+            return animations(t, spark).some(function (a) { return names.indexOf(a.name) !== -1; }) || 'The sparks don\'t fade. Write @keyframes fade { to { opacity: 0; } } and give .spark animation: fade 1s forwards;';
+          }
+        },
+        {
+          text: 'Each spark is removed within two seconds',
+          check: async function (t) {
+            await withMotion(t, false);
+            [[100, 100], [140, 120], [180, 140]].forEach(function (p) { move(t, p[0], p[1]); });
+            await t.wait(40);
+            if (!t.qa('.spark').length) return 'No sparks yet.';
+            await t.wait(2000);
+            var left = t.qa('.spark').length;
+            return !left || left + ' spark' + (left === 1 ? ' is' : 's are') + ' still on the page after two seconds. Remove each one with setTimeout(function () { spark.remove(); }, 1000);';
+          }
+        },
+        {
+          text: 'No trail for visitors who ask for less motion',
+          check: async function (t) {
+            await withMotion(t, false);
+            move(t, 300, 200);
+            await t.wait(40);
+            if (!t.qa('.spark').length) return 'No sparks yet.';
+            await withMotion(t, true);
+            [[100, 100], [140, 120], [180, 140]].forEach(function (p) { move(t, p[0], p[1]); });
+            await t.wait(40);
+            return !t.qa('.spark').some(function (spark) { return t.visible(spark); }) ||
+              'Visitors who asked for less motion still get the trail. Check window.matchMedia("(prefers-reduced-motion: reduce)").matches, and skip the sparks when it\'s true.';
+          }
+        }
+      ],
+      hints: [
+        'Get a spark on the page first, then put it in the right place, then make it fade, then tidy it away.',
+        'Make the spark inside the mousemove handler, and the ' + c('setTimeout') + ' right after it, so each spark has its own timer.'
+      ],
+      starter: page({ title: 'Trail of Wisps', head: FONTS, css: css(ARTS_BASE, ROOM_MAIN, '\n    /* Style the .spark, and make it fade */\n'),
+        body: TRAIL_BODY('    // Leave a trail of sparks wherever the mouse goes.\n\n') }),
+      solution: page({ title: 'Trail of Wisps', head: FONTS, css: TRAIL_CSS, body: TRAIL_BODY(TRAIL_JS) }),
+      victory: 'Green sparks spill from your cursor and drift away like dandelion seeds. Wisp chases one, catches it, and lets it go. "Cousin," they say softly.'
+    },
+
+    {
+      id: 'familiar',
+      act: 'arts',
+      requires: ['counter'],
+      title: 'Adopt a Familiar',
+      relic: { top: 'I ADOPTED', bottom: 'A FAMILIAR', bg: '#120c18', fg: '#8fd16a' },
+      story: '<p>Something small and black is watching you from the top of a gravestone. It blinks its green eyes slowly.</p>' +
+        '<p><em>"It\'s picked you,"</em> Wisp says. <em>"Every witch has a familiar, and every old homepage had a little pet in the corner that visitors could feed. Give it a home on your page. It should follow you as you scroll, sit on top of everything, and remember who fed it."</em></p>',
+      lesson: '<h3>Staying in the corner</h3>' +
+        spell('#familiar {\n  position: fixed;\n  right: 16px;\n  bottom: 16px;\n}') +
+        '<p>' + c('position: fixed') + ' pins an element to the <em>window</em>, not the page. ' + c('right') + ' and ' + c('bottom') + ' say how far from those edges. When the page scrolls, it stays put.</p>' +
+        '<h3>On top of everything</h3>' +
+        '<p>When positioned elements overlap, the one later in the HTML is drawn on top. Your familiar comes first, so the page\'s ' + c('main') + ' (which is positioned, so its cobweb can hang in the corner) covers it up. ' + c('z-index') + ' changes the order: bigger numbers are drawn on top.</p>' +
+        spell('#familiar {\n  z-index: 10;\n}') +
+        '<h3>Crisp pixels</h3>' +
+        '<p>Your familiar is pixel art: just 16×16 pixels. Stretched bigger, the browser smooths it into a blur. ' + c('image-rendering: pixelated') + ' keeps every pixel a sharp little square:</p>' +
+        spell('#familiar img {\n  width: 64px;\n  image-rendering: pixelated;\n}') +
+        '<p>Two familiars want a home: ' + c('img/familiar-cat.png') + ' and ' + c('img/familiar-raven.png') + '.</p>' +
+        '<h3>Feeding it</h3>' +
+        '<p>Clicking the familiar feeds it. Count the feeds in ' + c('localStorage') + ', like the hit counter, and show the count and its mood on every visit, not only after a click. A function you can call from both places helps:</p>' +
+        spell('let fed = Number(localStorage.getItem("fed"));\n\nfunction show() {\n  $("#fed").text(fed);\n  // ...and its mood in #mood\n}\nshow();') +
+        '<p class="aside-note">Adoptable pets were a whole economy on the old web. Pet sites gave them away and asked for a link back. If you draw your own familiar, keep it tiny and square, and let others adopt it.</p>',
+      objectives: [
+        {
+          text: c('#familiar') + ' stays in the bottom-right corner of the window, even when scrolling',
+          check: function (t) {
+            var fam = t.q('#familiar');
+            if (!fam) return 'Keep the <div id="familiar"> in your HTML.';
+            if (t.css(fam, 'position') !== 'fixed') return 'Pin #familiar to the window with position: fixed;';
+            var r = fam.getBoundingClientRect();
+            var w = t.doc.documentElement.clientWidth;
+            var h = t.doc.documentElement.clientHeight;
+            return (w - r.right <= 60 && h - r.bottom <= 60) || 'It\'s pinned, but not in the corner. Use right: 16px; and bottom: 16px;';
+          }
+        },
+        {
+          text: 'It sits on top of the page, not behind it',
+          check: function (t) {
+            var fam = t.q('#familiar');
+            if (!fam) return 'Keep the <div id="familiar"> in your HTML.';
+            if (t.css(fam, 'position') !== 'fixed') return 'Pin it in the corner first (the objective above).';
+            var r = fam.getBoundingClientRect();
+            var hit = t.doc.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+            return (!!hit && fam.contains(hit)) || 'Your familiar is hiding behind ' + (hit ? '<' + hit.tagName.toLowerCase() + '>' : 'the page') + '. Give #familiar a z-index, like z-index: 10;';
+          }
+        },
+        {
+          text: 'It\'s shown at least three times its real size, with crisp pixels',
+          check: function (t) {
+            var img = t.q('#familiar img');
+            if (!img) return 'Keep the familiar\'s <img> inside #familiar.';
+            if (!img.complete || !img.naturalWidth) return 'The familiar\'s picture can\'t be found. Try img/familiar-cat.png';
+            var w = Math.round(img.getBoundingClientRect().width);
+            if (w < img.naturalWidth * 3) return 'Your familiar is only ' + w + 'px wide. Make it at least ' + (img.naturalWidth * 3) + 'px, like width: 64px;';
+            return /pixelated|crisp-edges/.test(t.css(img, 'image-rendering')) || 'It\'s big now, but blurry. Add image-rendering: pixelated;';
+          }
+        },
+        {
+          text: 'Clicking the familiar feeds it: ' + c('#fed') + ' counts up',
+          check: async function (t) {
+            t.resetStorage();
+            await t.reload();
+            if (!t.q('#familiar img') || !t.q('#fed')) return 'Keep the familiar\'s <img> and the <span id="fed"> in your HTML.';
+            await t.click('#familiar img');
+            if (t.text('#fed') !== '1') return 'After one feed, #fed says "' + t.text('#fed') + '". It should say 1.';
+            await t.click('#familiar img');
+            return t.text('#fed') === '2' || 'After two feeds, #fed says "' + t.text('#fed') + '". Is the count kept outside the click handler, as a number?';
+          }
+        },
+        {
+          text: 'It remembers being fed, even after you leave and come back',
+          check: async function (t) {
+            t.resetStorage();
+            await t.reload();
+            await t.click('#familiar img');
+            await t.click('#familiar img');
+            await t.reload();
+            var shown = t.text('#fed');
+            if (shown === '2') return true;
+            if (shown === '11') return 'It says "11": the feeds were glued together like text. Read them with Number(localStorage.getItem("fed")).';
+            return 'Fed twice, then came back, and #fed says "' + shown + '". Save the count with localStorage.setItem, and show it when the page loads.';
+          }
+        },
+        {
+          text: 'Its mood (' + c('#mood') + ') changes once it has been fed three times, and stays changed',
+          check: async function (t) {
+            t.resetStorage();
+            await t.reload();
+            if (!t.q('#mood')) return 'Keep the <p id="mood"> in your HTML.';
+            var hungry = t.text('#mood');
+            await t.click('#familiar img');
+            await t.click('#familiar img');
+            await t.click('#familiar img');
+            var happy = t.text('#mood');
+            if (happy === hungry) return 'Fed three times and still "' + hungry + '". When fed is 3 or more, show a happier mood.';
+            await t.reload();
+            return t.text('#mood') === happy || 'After coming back, the mood went back to "' + t.text('#mood') + '". Show the mood on page load too, not only on click.';
+          }
+        }
+      ],
+      hints: [
+        'The CSS first: ' + c('position') + ', ' + c('right') + ', ' + c('bottom') + ' and ' + c('z-index') + ' on ' + c('#familiar') + ', then ' + c('width') + ' and ' + c('image-rendering') + ' on its ' + c('img') + '.',
+        'Then the counter: read it, write ' + c('show()') + ', call it once, and in the click handler add one, save it and ' + c('show()') + ' again.'
+      ],
+      starter: page({ title: 'Adopt a Familiar', head: FONTS, css: FAMILIAR_START_CSS,
+        body: FAMILIAR_BODY('    // Clicking the familiar feeds it. Remember the feeds in localStorage,\n' +
+          '    // and show the count in #fed and a mood in #mood on every visit.\n\n') }),
+      solution: page({ title: 'Adopt a Familiar', head: FONTS, css: FAMILIAR_CSS, body: FAMILIAR_BODY(FAMILIAR_JS) }),
+      victory: 'The familiar hops down into the corner of your page, turns round three times, and settles. It purrs, or caws, or whatever it does. It\'s yours now.'
     },
 
     {

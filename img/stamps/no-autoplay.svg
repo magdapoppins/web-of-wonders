@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 99 56" width="99" height="56">
+  <rect width="99" height="56" fill="#3a0c16"/>
+  <path d="M12 23h6l8-7v24l-8-7h-6z" fill="#ffcf8a"/>
+  <circle cx="22" cy="28" r="14" fill="none" stroke="#e0435c" stroke-width="3"/>
+  <path d="M12 38l20-20" stroke="#e0435c" stroke-width="3"/>
+  <text x="66" y="25" font-family="'Courier New', monospace" font-size="10" font-weight="bold" fill="#ffcf8a" text-anchor="middle">NO</text>
+  <text x="66" y="38" font-family="'Courier New', monospace" font-size="10" font-weight="bold" fill="#ffcf8a" text-anchor="middle">AUTOPLAY</text>
+</svg>

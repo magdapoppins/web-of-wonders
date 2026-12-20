@@ -66,7 +66,7 @@ img {
   filter: drop-shadow(0 0 8px rgba(143, 209, 106, 0.5));
 }
 
-/* ---- The rooms of the crypt (you'll build these in Chamber V) ---- */
+/* ---- The rooms of the crypt (you'll build these in The Crypt's Floorplan) ---- */
 
 header {
   text-align: center;
@@ -98,4 +98,41 @@ footer {
   font-size: 14px;
   font-style: italic;
   color: #9a8fb0;
+}
+
+/* ---- Odds and ends ---- */
+
+/* Tables get ruled lines, like a ledger */
+table {
+  border-collapse: collapse;
+  margin: 12px 0;
+}
+
+caption {
+  font-style: italic;
+  color: #9a8fb0;
+  padding-bottom: 4px;
+}
+
+th, td {
+  border: 1px solid #3d2d4d;
+  padding: 4px 12px;
+  text-align: left;
+}
+
+th {
+  font-weight: normal;
+  color: #f2c14e;
+  background-color: #1c1326;
+}
+
+/* Boxes of code to copy look like the grimoire */
+textarea {
+  font-family: "Courier New", monospace;
+  font-size: 14px;
+  color: #e8dcc0;
+  background-color: #1c1326;
+  border: 1px solid #3d2d4d;
+  padding: 6px;
+  max-width: 100%;
 }

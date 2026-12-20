@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 99 56" width="99" height="56">
+  <rect width="99" height="56" fill="#10170c"/>
+  <path d="M22 9c4 5 5 8 0 12-5-4-4-7 0-12z" fill="#f2c14e"/>
+  <path d="M22 13c2 3 2 5 0 7-2-2-2-4 0-7z" fill="#fff2d0"/>
+  <rect x="16" y="22" width="12" height="24" rx="1" fill="#e8dcc0"/>
+  <path d="M16 22h12v4c-2 0-2 5-4 5s-1-5-4-5-2 3-4 3z" fill="#fff2d0"/>
+  <text x="64" y="25" font-family="Georgia, serif" font-size="9" fill="#c9f5b0" text-anchor="middle">made by</text>
+  <text x="64" y="38" font-family="Georgia, serif" font-size="9" font-style="italic" fill="#c9f5b0" text-anchor="middle">candlelight</text>
+</svg>
